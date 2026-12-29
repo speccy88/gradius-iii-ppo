@@ -107,6 +107,15 @@ def trace(folder, weights, filename, evidence, shots=None):
             or movie["source_actions"] != actions.hexdigest()
         ):
             raise ValueError("Trace does not match audited run")
+        if shots:
+            # Passive frames after the final action, including the next loop.
+            cursor = 0
+            for stop in (640, 1100, 1600, 2600, 4000, 5700, 6300, 6550, 6750, 6908, 7132):
+                g.run(0, stop - cursor, 1)
+                save(shots / f"after-{stop}.png", g.rgb())
+                cursor = stop
+            if g.r[0x88] != 1 or g.r[0x70] != 6 or score(g.r) != 391400:
+                raise ValueError("First loop did not restart as expected")
         data = dict(
             boot=ref["menu_frames"],
             start=ref["menu_frames"] - ref["cue_wait"],

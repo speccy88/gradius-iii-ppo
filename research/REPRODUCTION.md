@@ -85,3 +85,9 @@ cmp research/calibration.json tmp/pad/calibration.json
 The first command uses only Python 3.12 and the included logs. It rebuilds [the study data](study.json), [hardware table](hardware.csv) and [stage counts](stages.csv). The other two commands need the local game and compiled core. The button fixture compares Y and A from one identical saved state, without training a policy. The final command reevaluates the frozen visual networks and verifies every tile measurement, the complete action sequence, the order of handoffs and final memory. It exports the uncompressed RGB examples as lossless PNG files. Names count **completed decisions from one**, after the menus and the wait for first contact.
 
 An attempt belongs to the stage at its starting point. A retry is logged when no candidate qualifies, and a backtrack removes one or more previously accepted segments. A handoff belongs to the stage containing its last decision on the successful route. A segment can cross a stage boundary. Practice samples count exploratory steps in the visual training journal, excluding the earlier general actor, evaluation checks and movie rendering.
+
+### See the original inputs
+
+For the historical four-frame stack, install Gymnasium with `uv pip install gymnasium==1.4.0`. Run `.venv/bin/python research/camera.py tmp/camera.json` and compare the result with [camera.json](camera.json). This invokes the supplied environment on the same 1,136-frame calibration sequence. The four grayscale matrices are the actual observation in this diagnostic. No historical network weights are used.
+
+With `--shots` the trace exporter also continues with neutral inputs for the closing sequence. The `after-` filenames use elapsed console frames from the end of neural control. The ending is checked against the first-loop release.
