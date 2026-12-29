@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Watch a PPO controller complete the ten stages of Gradius III on SNES without losing a life. Explore the real inputs, visual cues, paper and models.">
+<meta property="og:title" content="A no-death run through Gradius III">
+<meta property="og:description" content="10 stages · 391,400 points · 0 lives lost. An annotated replay and illustrated study of reinforcement learning.">
+<meta property="og:image" content="https://speccy88.github.io/gradius-iii-ppo/images/poster.png">
+<title>Gradius III · PPO — Annotated replay</title>
+<link rel="icon" type="image/svg+xml" href="images/ship.svg">
+<link rel="stylesheet" href="screen.css">
+<link rel="preload" href="fonts/Nunito.woff2" as="font" type="font/woff2" crossorigin>
+<script defer src="player.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" class="glyphs" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="pdf" viewBox="0 0 24 24"><path d="M13 2H5v20h14V8zM13 2v6h6M8 13h8M8 17h6"/></symbol>
+ <symbol id="gh" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .8a11.5 11.5 0 0 0-3.64 22.4c.57.1.8-.25.8-.55v-2.17c-3.21.7-3.9-1.36-3.9-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.09 1.76 1.2 1.76 1.2 1.03 1.75 2.69 1.24 3.35.95.1-.74.4-1.24.73-1.53-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.3 1.19-3.1-.12-.3-.52-1.46.11-3.06 0 0 .97-.31 3.17 1.18a11.2 11.2 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.6.23 2.76.11 3.06.74.8 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.42.35.78 1.05.78 2.14v3.16c0 .31.21.66.8.55A11.5 11.5 0 0 0 12 .8Z"/></symbol>
+ <symbol id="stack" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+ <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+ <symbol id="triangle" viewBox="0 0 24 24"><path stroke-width="2.6" fill="currentColor" d="M6 3v18l14-9z"/></symbol>
+ <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4.5" stroke-linecap="butt" d="M7.5 2v20m9-20v20"/></symbol>
+ <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+ <symbol id="waves" viewBox="0 0 26 24"><circle fill="currentColor" stroke="none" cx="13" cy="12" r="3"/><path d="M7 7Q3.8 12 7 17M19 7q3.2 5 0 10M3.5 4q-5.5 8 0 16M22.5 4q5.5 8 0 16"/></symbol>
+</svg>
+<div id="shell">
+<header>
+ <div class="brand"><img src="images/ship.svg" width="48" height="32" alt=""><span>Gradius III</span><b>PPO</b></div>
+ <nav aria-label="Project links">
+  <a href="https://github.com/speccy88/gradius-iii-ppo#how-the-controller-works" target="_blank" rel="noopener"><svg><use href="#pdf"/></svg>Study<span> notes</span></a>
+  <a href="https://github.com/speccy88/gradius-iii-ppo" target="_blank" rel="noopener"><svg><use href="#gh"/></svg>GitHub</a>
+  <a href="https://huggingface.co/charlie88agent/gradius-iii-ppo" target="_blank" rel="noopener"><svg><use href="#stack"/></svg>Models<svg class="out"><use href="#external"/></svg></a>
+ </nav>
+</header>
+<main>
+ <div class="intro">
+  <div><h1>A no-death run through Gradius III</h1>
+   <p class="facts">10 stages <i>/</i> 391,400 points <i>/</i> 0 lives lost</p></div>
+  <div class="modes" role="group" aria-label="Choose recording">
+   <button id="all" aria-pressed="true">Full run</button><button id="short" aria-pressed="false">Highlights</button></div>
+ </div>
+ <div class="viewer">
+  <section class="player" id="player" aria-label="Recorded gameplay with optional annotations">
+    <div class="imageArea">
+      <div id="frame">
+       <video id="movie" playsinline muted preload="metadata" poster="images/poster.png" controls src="media/run.mp4" aria-label="Silent recording of the complete first loop, from power on through credits."></video>
+       <span id="tile" hidden></span>
+       <button id="cover" aria-label="Play recording" hidden><span><svg><use href="#triangle"/></svg></span></button>
+       <div class="overlay" id="overlay" hidden>
+        <div class="signal"><span id="network"></span><span id="buttons"></span></div>
+       </div>
+       <div id="status" hidden role="status"></div>
+      </div>
+    </div>
+    <div class="controls" id="controls" hidden>
+     <button id="toggle" title="Play or pause (space)" aria-label="Play"><svg><use href="#triangle"/></svg></button>
+     <span id="time"><span id="now">00:00</span> / <span id="duration">45:11</span></span>
+     <div class="bar"><div id="line"></div><div id="ticks"></div>
+      <input type="range" min="0" max="2710.7524" value="0" step="0.01" id="seek" aria-label="Seek recording">
+     </div>
+     <label class="rate" title="Playback speed"><span class="sr">Playback speed</span>
+      <select id="speed"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+     <button id="fullscreen" aria-label="Fullscreen" title="Fullscreen (F)"><svg><use href="#expand"/></svg></button>
+    </div>
+  </section>
+  <aside class="guide" aria-label="Synchronized stage guide">
+   <div class="heading"><h2>Stage guide</h2>
+    <button id="switch" role="switch" aria-checked="true" title="Show the measured tile, network and controller"><svg><use href="#waves"/></svg>Annotations<span class="switch"></span></button>
+   </div>
+   <div class="live">
+    <h3><span id="stage">01</span><span id="title">Sand Dunes</span></h3>
+    <p id="comment">A sand serpent rises into the flight path. The green square marks the patch of pixels that decides when the next network takes over.</p>
+    <div class="meter" id="meter">
+     <div id="track" aria-hidden="true"><div id="columns"></div><i id="threshold"></i></div>
+     <div id="legend" title="Orange marks the brightness threshold. Each bar is one decision.">Visual cue</div>
+    </div>
+    <button id="skip" hidden>Skip to first enemy <svg><use href="#external"/></svg></button>
+   </div>
+   <div class="heading chaptersHead"><h2>Chapters</h2><span id="detail"></span></div>
+   <div id="chapters" aria-label="Video chapters"></div>
+  </aside>
+ </div>
+ <noscript><p>Use native video controls in the full recording. The <a href="https://github.com/speccy88/gradius-iii-ppo/releases/download/v1.0.0/Gradius-III-highlights.mp4">annotated highlights</a> also work without JavaScript.</p></noscript>
+</main>
+<footer>
+ <span>Frédérick Blais</span><span class="sep">·</span>
+ <a href="https://github.com/speccy88/gradius-iii-ppo#how-the-controller-works" target="_blank" rel="noopener">Research notes</a>
+ <a class="download" id="download" href="https://github.com/speccy88/gradius-iii-ppo/releases/download/v1.0.0/Gradius-III-reperes.mp4">Download full run <svg><use href="#external"/></svg></a>
+</footer>
+</div>
+</body></html>
