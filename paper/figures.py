@@ -1,68 +1,70 @@
-"""Regenerate the bilingual figures from the included measurements and art.
-Run from the directory containing main.tex. All measurements are local.
-ReportLab coordinates below are in points from the top left.
-"""
+"Gradius III figures. All inputs are local. Coordinates are in points from the upper left."
 
 from pathlib import Path
-from statistics import median
-from math import hypot, floor, tanh, exp
+import os
+from reportlab.lib.utils import ImageReader
+from math import hypot, pi, sin, cos
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.pdfbase import pdfmetrics as fm
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.colors import HexColor
-from reportlab.lib.utils import simpleSplit
-import json, sys
+import json
 
-root = Path(__file__).parent
-FR = (root / "language").read_text().strip() == "fr"
+if __name__ == "__main__":
+    os.environ.setdefault("SOURCE_DATE_EPOCH", "1798502400")
+
+root = Path(__file__).resolve().parent
+assert (root / "language").read_text().strip() == "en"
 
 
-def t(a, b):
-    return b if FR else a
+def titres_figures():
+    "Use the page bookmarks as figure titles."
+    dico = {}
+    for ligne in (root / "main.tex").read_text(encoding="utf-8").splitlines():
+        if ligne.startswith(r"\hypertarget{jump"):
+            texte = ligne.replace(r"\oe{}", "œ").replace("'", "’")
+            if r"\pdfbookmark[1]" in texte:
+                titre = texte.split(r"\pdfbookmark[1]{")[1].split("}")[0]
+            else:
+                titre = texte.rsplit("{", 1)[-1].rstrip("}")
+        elif ligne.startswith(r"\drawfig{"):
+            identifiant = ligne.split("{", 1)[1].split("}", 1)[0]
+            dico[identifiant] = titre
+    return dico
+
+
+titres = titres_figures()
 
 
 def n(x):
-    return f"{x:,}".replace(",", " " if FR else ",")
+    return f"{x:,}".replace("-", "−")
 
 
 def num(val, k=1):
-    return f"{val:.{k}f}".replace(".", "," if FR else ".")
+    return f"{val:,.{k}f}".replace("-", "−")
 
 
 def pct(val, k=1):
-    return num(val, k) + t("%", " %")
+    return num(val, k) + "%"
 
 
 def tm(step):
-    s = int((4341 + step * 4 - 1) / d["active_hz"])
+    s = int((compl["images"]["boot"] + step * 4 - 1) / d["active_hz"])
     return f"{s//60:02d}:{s%60:02d}"
 
 
 def cmd(mask):
-    dirs = t(
-        [
-            "neutral",
-            "up",
-            "down",
-            "left",
-            "up-left",
-            "down-left",
-            "right",
-            "up-right",
-            "down-right",
-        ],
-        [
-            "neutre",
-            "haut",
-            "bas",
-            "gauche",
-            "haut-gauche",
-            "bas-gauche",
-            "droite",
-            "haut-droite",
-            "bas-droite",
-        ],
-    )
+    dirs = [
+        "neutral",
+        "up",
+        "down",
+        "left",
+        "up-left",
+        "down-left",
+        "right",
+        "up-right",
+        "down-right",
+    ]
     k = mask & 240
     return (
         dirs[[0, 16, 32, 64, 80, 96, 128, 144, 160].index(k)]
@@ -74,21 +76,22 @@ def cmd(mask):
 
 
 d = json.loads((root / "study.json").read_text())
+compl = json.loads((root / "complements.json").read_text(encoding="utf-8"))
 cal = json.loads((root / "calibration.json").read_text())
 out = root / "figures"
 out.mkdir(exist_ok=True)
 for name, wt in [("Med", 500), ("Bold", 800)]:
     fm.registerFont(TTFont(name, str(root / "fonts" / f"Nunito{wt}.ttf")))
-I = "132D51"
+ENCRE = "132D51"
 S = "425975"
 WL = "FFFFFF"
 LINE = "D6E4EF"
 B = ("EAF6FF", "68ADFA", "104F9F", "237AD2")
 G = ("E5FAF3", "46C6A2", "006655", "069B7D")
 P = ("F3EEFF", "AE91FE", "6035A6", "8154CC")
-O = ("FFF6DE", "EAB24B", "8F5000", "D8880D")
+ORANGE = ("FFF6DE", "EAB24B", "8F5000", "D8880D")
 R = ("FFEEEB", "F59686", "AA3E36", "D35746")
-pal = [B, P, O, G]
+pal = [B, P, ORANGE, G]
 
 
 def col(x):
@@ -108,7 +111,8 @@ class Fig:
             invariant=1,
             initialFontName="Med",
         )
-        self.c.setTitle(key.replace("-", " ").title())
+        self.c.setTitle(titres[key])
+        self.c.setSubject("Gradius III · PPO control · Technical report")
         self.c.setAuthor("Frédérick Blais")
         self.c.setLineJoin(1)
         self.c.setLineCap(1)
@@ -130,9 +134,14 @@ class Fig:
         a.roundRect(x, self.h - y - h, w, h, r, fill=bool(fill), stroke=bool(stroke))
         a.restoreState()
 
-    def text(self, x, y, s, size=10, color=I, bold=False, align="c", maxw=None):
+    def text(self, x, y, s, size=10, color=ENCRE, bold=False, align="c", maxw=None):
         s = str(s)
         font = "Bold" if bold else "Med"
+        # Guard against missing glyphs in font subsets.
+        glyphes = fm.getFont(font).face.charWidths
+        absents = {c for c in s if ord(c) not in glyphes}
+        if absents:
+            raise ValueError((self.k, "Missing glyphs", absents, s))
         width = fm.stringWidth(s, font, size)
         if maxw and width > maxw:
             size *= maxw / width
@@ -192,7 +201,8 @@ class Fig:
         p.roundRect(x, self.h - y - h, w, h, r)
         a.clipPath(p, stroke=0, fill=0)
         a.drawImage(
-            str(root / file),
+            # Index by image content to avoid path-dependent PDF output.
+            ImageReader(str(root / file)),
             x - w * (j % cols),
             self.h - y - h * (rows - j // cols),
             width=w * cols,
@@ -227,18 +237,22 @@ class Fig:
             self.rect(x + 0.6, y, w - 1.2, h, C[0], C[1], 6)
             self.icon(x + w / 2, y + 22, ico, 36)
             self.text(x + w / 2, y + 51, title, 11, C[2], True, maxw=w - 8)
-            self.text(x + w / 2, y + 66, a, 9.5, I, False, maxw=w - 8)
-            self.text(x + w / 2, y + 79, b, 9.5, I, False, maxw=w - 8)
+            self.text(x + w / 2, y + 66, a, 9.5, ENCRE, False, maxw=w - 8)
+            self.text(x + w / 2, y + 79, b, 9.5, ENCRE, False, maxw=w - 8)
             if j < m - 1:
                 self.arrow(x + w + 2, y + h / 2, x + w + 14, y + h / 2, S)
 
     def metrics(self, y, items, h=49, x=0, w=W):
         z = (w - 6 * (len(items) - 1)) / len(items)
         for k, (measure, title, C) in enumerate(items):
-            l = x + k * (z + 6)
-            self.rect(l, y, z, h, C[0], r=5)
-            self.text(l + z / 2, y + h * 0.49, measure, 15.3, C[2], True, maxw=z - 8)
-            self.text(l + z / 2, y + h * 0.81, title, 9.7, S, False, maxw=z - 8)
+            gauche = x + k * (z + 6)
+            self.rect(gauche, y, z, h, C[0], r=5)
+            self.text(
+                gauche + z / 2, y + h * 0.37, title, 9.8, ENCRE, True, maxw=z - 10
+            )
+            self.text(
+                gauche + z / 2, y + h * 0.76, measure, 13.4, C[2], True, maxw=z - 10
+            )
 
     def table(self, y, head, rows, widths=None, dh=21, hi=None):
         widths = widths or [W / len(head)] * len(head)
@@ -260,7 +274,7 @@ class Fig:
                     top + dh * 0.5 + 3.6,
                     v,
                     10.4,
-                    (C[2] if C else (B[2] if j == 0 else I)),
+                    (C[2] if C else (B[2] if j == 0 else ENCRE)),
                     bool(j == 0 or C or k == 0),
                     "l" if k == 0 else "c",
                     w - (14 if k == 0 else 8),
@@ -281,12 +295,24 @@ class Fig:
             end = x + w * num / top
             if num:
                 self.rect(x, b - dh * 0.27, end - x, dh * 0.54, C[3], r=1.5)
+            valeur = str(values[i] if values else n(num))
+            # Keep grid lines clear of digits.
+            largeur = min(fm.stringWidth(valeur, "Bold", 10), W - end - 5)
+            hauteur = min(12, dh - 0.5)
+            self.rect(
+                end + 3,
+                b - hauteur / 2,
+                min(largeur + 4, W - end - 3),
+                hauteur,
+                WL,
+                r=0,
+            )
             self.text(
                 end + 5,
                 b + 3.3,
-                values[i] if values else n(num),
+                valeur,
                 10,
-                I,
+                ENCRE,
                 True,
                 "l",
                 W - end - 5,
@@ -300,17 +326,19 @@ class Fig:
         self.image("assets/landscapes.jpg", 0, y, W, W / 4.5, 5, 1, 3, k)
 
     def section(self, y, title, C=B, suffix=None):
-        self.text(1, y, title, 11, C[2], True, "l")
+        espace = W - 2 - (fm.stringWidth(suffix, "Med", 9.5) + 9 if suffix else 0)
+        self.text(1, y, title, 11, C[2], True, "l", espace)
         if suffix:
             self.text(W - 1, y, suffix, 9.5, S, False, "r")
 
     def labelart(self, y, right=False):
-        text = t("AI illustration", "Illustration IA")
-        x = 387 if right else 8
-        self.rect(x, y, 75, 15, "142841", r=4)
-        self.text(x + 37.5, y + 10.4, text, 8.6, WL, True)
+        text = "AI illustration"
+        x = 373 if right else 8
+        self.rect(x, y, 89, 15, "142841", r=4)
+        self.text(x + 44.5, y + 10.4, text, 8.6, WL, True)
 
 
+# Figure 1 — flight-plan
 f = Fig("flight-plan", 322)
 f.art(0, "horizon")
 f.labelart(133)
@@ -320,76 +348,70 @@ f.row(
         (
             2,
             "Snes9x",
-            t("Game memory", "Mémoire du jeu"),
-            t("and video", "et images"),
+            "Game memory",
+            "and frames",
             B,
         ),
         (
             3,
-            t("Neural actor", "Acteur neuronal"),
-            t("112 inputs", "112 entrées"),
-            t("Two hidden layers", "2 couches cachées"),
+            "Actor network",
+            "112 inputs",
+            "2 hidden layers",
             P,
         ),
         (
             1,
-            t("Controller", "Manette"),
-            t("One command", "Une commande"),
-            t("held for 4 frames", "durant 4 images"),
-            O,
+            "Gamepad",
+            "Buttons held",
+            "for 4 frames",
+            ORANGE,
         ),
         (
             7,
-            t("Visual cue", "Repère visuel"),
-            t("Keep this actor", "Garder cet acteur"),
-            t("or switch", "ou passer au suivant"),
+            "Brightness test",
+            "Keep or switch",
+            "the active actor",
             G,
         ),
     ],
 )
-f.metrics(
-    263,
-    [
-        (t("10 / 10", "10 sur 10"), t("stages cleared", "niveaux réussis"), G),
-        (n(391400), t("points", "points"), B),
-        ("0", t("lives lost", "vie perdue"), G),
-        (n(1050), t("actors in sequence", "acteurs successifs"), P),
-    ],
-    h=57,
+f.table(
+    261,
+    ["Stages cleared", "Score (points)", "Lives lost", "Actors used"],
+    [["10 of 10", n(d["runs"][-1][0]), str(d["runs"][-1][1]), n(d["runs"][-1][4])]],
+    [132, 113, 105, 120],
+    dh=29,
+    hi={1: G},
 )
 f.finish()
 
+# Figure 2 — first-encounter
 f = Fig("first-encounter", 226)
 f.frame(0, 1, 1170, 256)
 for j, (ico, title, sub, C) in enumerate(
     [
         (
             0,
-            t("Read the position", "Lire la position"),
-            t("The ship is near the left edge.", "Le vaisseau longe le bord gauche."),
+            "Ship position",
+            "The ship is on the left.",
             B,
         ),
         (
             5,
-            t("Check the power meter", "Lire la jauge"),
-            t("Look at the bottom of the screen.", "Elle se trouve en bas de l’écran."),
-            O,
+            "Power meter",
+            "The meter runs along the bottom.",
+            ORANGE,
         ),
         (
             1,
-            t("Read one command", "Lire une commande"),
+            "Buttons pressed",
             cmd(d["actions"]["1170"][-1][0]),
             P,
         ),
         (
             6,
-            t("Find this frame", "Retrouver cette image"),
-            t("Film", "Film")
-            + "  "
-            + tm(1170)
-            + "     /     "
-            + t("decision ", "décision ")
-            + n(1170),
+            "Video position",
+            "Video" + "  " + tm(1170) + "     /     " + "decision " + n(1170),
             G,
         ),
     ]
@@ -398,16 +420,17 @@ for j, (ico, title, sub, C) in enumerate(
     f.rect(265, y, 205, 52, C[0], r=5)
     f.icon(290, y + 26, ico, 35)
     f.text(314, y + 20, title, 11, C[2], True, "l", 151)
-    f.text(314, y + 36, sub, 9.4, I, False, "l", 151)
+    f.text(314, y + 36, sub, 9.4, ENCRE, False, "l", 151)
 f.finish()
 
 
+# Figure 3 — button-test
 f = Fig("button-test", 221)
 for j, (name, title, C) in enumerate(
     [
-        ("ready", t("Starting state", "Départ commun"), B),
-        ("button-y", t("Eight frames with Y", "Huit images avec Y"), O),
-        ("button-a", t("Eight frames with A", "Huit images avec A"), G),
+        ("ready", "Shared starting state", B),
+        ("button-y", "After 8 frames with Y", ORANGE),
+        ("button-a", "After 8 frames with A", G),
     ]
 ):
     x = 159 * j
@@ -418,11 +441,7 @@ for j, (name, title, C) in enumerate(
     f.text(
         x + 76,
         182,
-        t("Meter  ", "Jauge  ")
-        + str(m["meter"])
-        + "    /    "
-        + t("Weapon  ", "Arme  ")
-        + str(m["weapon"]),
+        "Meter  " + str(m["meter"]) + "    /    " + "Weapon  " + str(m["weapon"]),
         10,
         C[2],
         True,
@@ -431,16 +450,17 @@ for j, (name, title, C) in enumerate(
         x + 76,
         198,
         [
-            t("Missile selected", "Missile sélectionné"),
-            t("Meter still lit", "Jauge encore allumée"),
-            t("Missiles equipped", "Missiles équipés"),
+            "Missile slot selected",
+            "Selection unchanged",
+            "Missiles equipped",
         ][j],
         10,
-        I,
+        ENCRE,
     )
-    f.text(x + 76, 212, n(m["score"]) + t(" points", " points"), 9, S)
+    f.text(x + 76, 212, n(m["score"]) + " points", 9, S)
 f.finish()
 
+# Figure 5 — cnn
 f = Fig("cnn", 218)
 f.panel(
     0.5,
@@ -448,18 +468,15 @@ f.panel(
     469,
     132,
     "A",
-    t(
-        "Four observations enter the same filter",
-        "Un même filtre lit les quatre observations",
-    ),
+    "Input and feature map dimensions after each convolution",
     B,
 )
 for j, (title, w, maps, kernel, step) in enumerate(
     [
-        (t("Stack", "Pile"), 84, 4, None, None),
-        ("Conv 1", 20, 32, 8, 4),
-        ("Conv 2", 9, 64, 4, 2),
-        ("Conv 3", 7, 64, 3, 1),
+        ("Input", 84, 4, None, None),
+        ("Conv. 1", 20, 32, 8, 4),
+        ("Conv. 2", 9, 64, 4, 2),
+        ("Conv. 3", 7, 64, 3, 1),
     ]
 ):
     x = 58 + j * 117
@@ -480,20 +497,18 @@ for j, (title, w, maps, kernel, step) in enumerate(
         97,
         title + "    " + str(maps) + " × " + str(w) + " × " + str(w),
         9.7,
-        I,
+        ENCRE,
         True,
         maxw=106,
     )
     f.text(
         x,
         117,
-        t("Time samples", "Instants successifs")
-        if not j
-        else str(kernel)
-        + " × "
-        + str(kernel)
-        + t("    stride ", "    pas ")
-        + str(step),
+        (
+            "Successive frames"
+            if not j
+            else str(kernel) + " × " + str(kernel) + "    stride " + str(step)
+        ),
         9.6,
         S,
     )
@@ -505,31 +520,26 @@ f.panel(
     469,
     76,
     "B",
-    t(
-        "The last feature maps become one vector",
-        "Les dernières cartes forment un seul vecteur",
-    ),
+    "Flattening and outputs of the shared dense layer",
     P,
 )
-for j, (s, v) in enumerate(
-    [
-        (t("Flatten", "Aplatir"), n(3136)),
-        (t("Dense + ReLU", "Dense + ReLU"), "512"),
-        (t("Policy", "Politique"), "9 + 2 + 2 + 2"),
-        (t("Value", "Valeur"), "1"),
-    ]
+for j, (x, libelle, dimension) in enumerate(
+    [(12, "Flatten", n(3136)), (141, "Dense and ReLU", "512")]
 ):
-    x = [13, 142, 274, 381][j]
-    w = [104, 106, 95, 76][j]
-    f.rect(x, 171, w, 37, WL)
-    f.text(x + w / 2, 185, s, 10.3, P[2], True)
-    f.text(x + w / 2, 200, v, 10, I)
-    if j == 0:
-        f.arrow(121, 189, 138, 189, P[3])
-f.arrow(252, 189, 270, 189, P[3])
-f.text(375, 193, "+", 11, P[2], True)
+    f.rect(x, 171, 106, 37, WL)
+    f.text(x + 53, 185, libelle, 10.3, P[2], True)
+    f.text(x + 53, 200, dimension, 10, ENCRE)
+f.arrow(121, 189.5, 137, 189.5, P[3])
+f.line(250, 189.5, 270, 189.5, P[3], 1.2)
+f.line(270, 178, 270, 201, P[3], 1.2)
+for y, nom, valeur in [(178, "Policy", "9 + 2 + 2 + 2"), (201, "Value", "1")]:
+    f.arrow(270, y, 287, y, P[3])
+    f.rect(291, y - 10, 167, 20, WL, r=4)
+    f.text(303, y + 3.5, nom, 10.3, P[2], True, "l")
+    f.text(413, y + 3.5, valeur, 10, ENCRE, True)
 f.finish()
 
+# Figure 6 — one-filter
 f = Fig("one-filter", 188)
 f.panel(
     0.5,
@@ -537,17 +547,14 @@ f.panel(
     469,
     186,
     "A",
-    t(
-        "A toy filter that responds to a bright edge on the right",
-        "Un filtre fictif qui réagit à un bord clair à droite",
-    ),
+    "Example filter measuring a horizontal intensity difference",
     P,
 )
 for k, (name, x, arr) in enumerate(
     [
-        (t("Input patch", "Extrait"), 19, [[0, 1, 3], [0, 1, 3], [0, 1, 3]]),
-        (t("Weights", "Poids"), 146, [[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]]),
-        (t("Products", "Produits"), 273, [[0, 0, 3], [0, 0, 3], [0, 0, 3]]),
+        ("Intensities", 19, [[0, 1, 3], [0, 1, 3], [0, 1, 3]]),
+        ("Filter weights", 146, [[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]]),
+        ("Products", 273, [[0, 0, 3], [0, 0, 3], [0, 0, 3]]),
     ]
 ):
     f.text(x + 43, 44, name, 10.5, P[2], True)
@@ -561,37 +568,40 @@ for k, (name, x, arr) in enumerate(
                 (G[1] if a > 1 else B[0] if a == 1 else R[1] if a < 0 else WL),
                 r=3,
             )
-            f.text(x + c * 29 + 13, 70 + r * 29, a, 12, I, True)
+            f.text(x + c * 29 + 13, 70 + r * 29, n(a), 12, ENCRE, True)
     if k < 2:
-        f.text(x + 105, 101, "×" if not k else "=", 18, P[2], True)
+        if k == 0:
+            # Hadamard product symbol.
+            f.dot(x + 105, 95, 5, WL, P[2], 1.1)
+            f.dot(x + 105, 95, 1.5, P[2])
+        else:
+            f.text(x + 105, 101, "=", 18, P[2], True)
 f.arrow(363, 95, 383, 95, P[3])
 f.rect(389, 62, 64, 66, G[0], G[1])
-f.text(421, 81, t("Sum", "Somme"), 10.5, G[2], True)
-f.text(421, 109, "9", 23, G[2], True)
+f.text(421, 81, "Sum", 10.5, G[2], True)
+f.text(421, 109, "9", 17, G[2], True)
 f.text(
     234,
     166,
-    t(
-        "Reversed edge     −9  becomes  0  after ReLU",
-        "Bord inversé     −9  devient  0  après la ReLU",
-    ),
+    "Swapping the columns reverses the sign. Rectification gives ReLU(−9) = 0.",
     11,
-    I,
+    ENCRE,
     True,
 )
 f.finish()
 
+# Figure 7 — october
 f = Fig("october", 264)
 f.section(
     12,
-    t("Score in the short evaluation", "Score dans l’évaluation courte"),
+    "October evaluation scores",
     B,
-    t("Points, up to 1,500 decisions", "Points, au plus 1 500 décisions"),
+    "Points per game, up to 1,500 decisions",
 )
 f.bars(
     23,
-    [t("No input", "Sans action"), t("Random mean", "Hasard, moyenne")]
-    + [t("Phase ", "Phase ") + str(i) for i in (1, 2, 5, 6, 7, 8, 9, 10)],
+    ["No action", "Random (mean)"]
+    + ["Phase " + str(i) for i in (1, 2, 5, 6, 7, 8, 9, 10)],
     d["early"],
     [B, B, P, P, P, P, G, R, P, P],
     12000,
@@ -605,16 +615,14 @@ f.pill(
     0,
     228,
     470,
-    t(
-        "Phase 7     •     8 capsules     /     2 activations     /     2 deaths     /     stopped at the time limit",
-        "Phase 7     •     8 capsules     /     2 activations     /     2 morts     /     arrêt à la limite de temps",
-    ),
+    "Phase 7 ended at the time limit with 8 capsules collected, 2 activations and 2 lives lost.",
     G,
     33,
-    10.8,
+    10.2,
 )
 f.finish()
 
+# Figure 8 — decimal
 f = Fig("decimal", 190)
 f.panel(
     0.5,
@@ -622,65 +630,60 @@ f.panel(
     469,
     107,
     "A",
-    t(
-        "One score stored as three pairs of digits",
-        "Un score stocké en trois paires de chiffres",
-    ),
+    "Contribution of each byte to the decoded score",
     B,
 )
 for j, (pair, mult, desc) in enumerate(
     [
-        ("00", "× 1", t("units", "unités")),
-        ("02", "× 100", t("hundreds", "centaines")),
-        ("01", "× " + n(10000), t("ten thousands", "dizaines de milliers")),
+        ("00", "× 1", "units"),
+        ("02", "× 100", "hundreds"),
+        ("01", "× " + n(10000), "ten thousands"),
     ]
 ):
     x = 12 + j * 104
     f.rect(x, 32, 98, 64, WL)
     f.text(x + 49, 53, pair, 16, B[2], True)
-    f.text(x + 49, 70, mult, 10.5, I, True)
+    f.text(x + 49, 70, mult, 10.5, ENCRE, True)
     f.text(x + 49, 85, desc, 9, S, maxw=90)
     if j < 2:
         f.text(x + 101, 68, "+", 10, B[2], True)
 f.arrow(324, 65, 350, 65, B[3])
-f.text(404, 61, n(10200), 19, G[2], True)
-f.text(404, 79, t("points", "points"), 10, S)
+f.text(404, 61, n(10200), 16, G[2], True)
+f.text(404, 79, "points", 10, S)
 f.metrics(
     118,
     [
-        (t("201 read", "201 lus"), t("reversed order", "ordre inversé"), R),
-        (num(-96.99, 2), t("false reward", "fausse récompense"), R),
-        ("+3", t("expected reward", "récompense attendue"), G),
+        ("201 points", "Score with reversed bytes", R),
+        (num((201 - 9900) / 100, 2), "Reward with reversal", R),
+        ("+3", "Reward without reversal", G),
     ],
     68,
 )
 f.finish()
 
+# Figure 9 — seventeen-attempts
 f = Fig("seventeen-attempts", 226)
 f.section(
     12,
-    t(
-        "Selection index in the October report",
-        "Indice de sélection du rapport d’octobre",
-    ),
+    "October model selection index",
     P,
-    t("Higher is better", "Une valeur élevée est préférable"),
+    "Deterministic score + five-game mean",
 )
 f.bars(
     26,
     [
-        t("Phase 7", "Phase 7"),
-        t("Average 7 + 34*", "Moyenne 7 + 34*"),
-        t("Anchored practice", "Exercices avec ancrage"),
-        t("Average 7 + 9 + 10", "Moyenne 7 + 9 + 10"),
-        t("KL anchor", "Ancrage KL"),
-        t("Ensemble", "Ensemble"),
-        t("KL limit", "Plafond KL"),
-        t("Imitation", "Imitation"),
-        t("Further PPO", "Poursuite de PPO"),
+        "Phase 7",
+        "Mean weights 7 and 34*",
+        "Anchored practice",
+        "Mean weights 7, 9 and 10",
+        "KL anchoring",
+        "Combined predictions",
+        "KL divergence limit",
+        "Imitation",
+        "Further PPO training",
     ],
     [19540, 19360, 18620, 18480, 17840, 17200, 17000, 16780, 13280],
-    [G, P, O, P, P, P, P, B, R],
+    [G, P, ORANGE, P, P, P, P, B, R],
     20000,
     [0, 5000, 10000, 15000, 20000],
     125,
@@ -689,48 +692,49 @@ f.bars(
 )
 f.finish()
 
+# Figure 10 — two-lessons
 f = Fig("two-lessons", 202)
 for j, (label, C, things) in enumerate(
     [
         (
-            t("Imitation learning", "Apprentissage par imitation"),
+            "Imitation learning",
             B,
             [
                 (
                     8,
-                    t("Demonstration", "Démonstration"),
-                    t("A reference trajectory", "Une trajectoire modèle"),
+                    "Demonstration",
+                    "Recorded trajectory",
                 ),
                 (
                     1,
-                    t("Label", "Étiquette"),
-                    t("Which button was used?", "Quelle touche a servi ?"),
+                    "Label",
+                    "Reference action",
                 ),
                 (
                     3,
-                    t("Learning signal", "Signal d’apprentissage"),
-                    t("Match that decision", "Reproduire ce choix"),
+                    "Training signal",
+                    "Prediction error",
                 ),
             ],
         ),
         (
-            t("Reinforcement learning", "Apprentissage par renforcement"),
+            "Reinforcement learning",
             G,
             [
                 (
                     3,
-                    t("Current policy", "Politique actuelle"),
-                    t("Try a command", "Essayer une commande"),
+                    "Current policy",
+                    "Sampled action",
                 ),
                 (
                     2,
-                    t("Snes9x", "Snes9x"),
-                    t("Observe what follows", "Observer les conséquences"),
+                    "Snes9x",
+                    "Next game state",
                 ),
                 (
                     10,
-                    t("Learning signal", "Signal d’apprentissage"),
-                    t("Improve expected return", "Améliorer le gain espéré"),
+                    "Training signal",
+                    "Transition reward",
                 ),
             ],
         ),
@@ -743,42 +747,43 @@ for j, (label, C, things) in enumerate(
         f.rect(x, y + 31, 139, 56, WL)
         f.icon(x + 19, y + 50, ico, 29)
         f.text(x + 87, y + 54, a, 10.1, C[2], True, maxw=102)
-        f.text(x + 70, y + 78, b, 9.2, I, maxw=133)
+        f.text(x + 70, y + 78, b, 9.2, ENCRE, maxw=133)
         if h < 2:
             f.arrow(x + 141, y + 59, x + 154, y + 59, C[3])
 f.finish()
 
 
+# Figure 11 — snes9x-loop
 f = Fig("snes9x-loop", 219)
 f.row(
     1,
     [
         (
             3,
-            t("A   Python actor", "A   Acteur Python"),
-            t("Choose a pad mask", "Choisir les touches"),
-            t("from observation", "selon l’observation"),
+            "A   Actor (Python)",
+            "Compute action",
+            "from state",
             P,
         ),
         (
             4,
-            t("C++ bridge", "Pont C++"),
+            "C++ bridge",
             "ctypes",
-            t("Hold the mask", "Maintenir le masque"),
+            "Button state",
             B,
         ),
         (
             2,
-            t("Snes9x core", "Cœur Snes9x"),
+            "Snes9x core",
             "retro_run()",
-            t("4 calls", "4 appels"),
-            O,
+            "4 calls",
+            ORANGE,
         ),
         (
             8,
-            t("Outputs", "Sorties"),
-            t("Game memory", "Mémoire du jeu"),
-            t("and pixels", "et pixels"),
+            "Next state",
+            "Game memory",
+            "and pixels",
             G,
         ),
     ],
@@ -786,11 +791,11 @@ f.row(
 f.line(417, 92, 417, 109, G[3], 1.1)
 f.line(417, 109, 54, 109, G[3], 1.1)
 f.arrow(54, 109, 54, 92, G[3])
-f.rect(134, 97, 202, 23, WL)
+f.rect(124, 97, 222, 23, WL)
 f.text(
     235,
     112,
-    t("Read the new state and repeat", "Lire le nouvel état et recommencer"),
+    "Build the next observation",
     10,
     G[2],
     True,
@@ -801,73 +806,72 @@ f.panel(
     469,
     90,
     "B",
-    t("What happens at power-on?", "Que se passe-t-il au démarrage ?"),
+    "Startup sequence and transfer to neural control",
     B,
 )
-for j, (x, w, l, v, C) in enumerate(
+for j, (x, w, libelle, v, C) in enumerate(
     [
         (
             10,
             134,
-            t("Default menus", "Menus par défaut"),
-            n(4000) + t(" frames", " images"),
+            "Default menus",
+            n(4000) + " frames",
             B,
         ),
         (
             164,
             140,
-            t("First forward target", "Première cible devant"),
-            t("341 neutral frames", "341 images neutres"),
-            O,
+            "Wait for a target",
+            "341 idle frames",
+            ORANGE,
         ),
         (
             324,
             136,
-            t("Live neural decisions", "Décisions du réseau"),
-            n(37916) + t(" commands", " commandes"),
+            "Gameplay",
+            n(37916) + " actions",
             G,
         ),
     ]
 ):
     f.rect(x, 158, w, 49, WL)
-    f.text(x + w / 2, 177, l, 10.4, C[2], True, maxw=w - 10)
-    f.text(x + w / 2, 193, v, 9.7, I)
+    f.text(x + w / 2, 177, libelle, 10.4, C[2], True, maxw=w - 10)
+    f.text(x + w / 2, 193, v, 9.7, ENCRE)
     if j != 2:
         f.arrow(x + w + 3, 183, x + w + 16, 183)
 f.finish()
 
+# Figure 12 — four-frames
 f = Fig("four-frames", 226)
 f.section(
     12,
-    t("A   One command across four calls", "A   Une commande pour quatre appels"),
+    "A   Bitmask passed to the emulator",
     B,
-    t("First neural decision", "Première décision du réseau"),
+    "First actor decision",
 )
-bits = [("B", 1), ("Y", 2), (t("Up", "Haut"), 16), (t("Left", "Gauche"), 64)]
+bits = [("B", 1), ("Y", 2), ("Up", 16), ("Left", 64)]
 for i, (key, mask) in enumerate(bits):
     f.pill(i * 82, 24, 68, key + "   " + str(mask), B, 25, 11)
     if i < 3:
-        f.text(i * 82 + 75, 40, "+", 11, I, True)
+        f.text(i * 82 + 75, 40, "+", 11, ENCRE, True)
 f.arrow(328, 36, 359, 36, B[3])
-f.pill(369, 24, 100, t("Mask  83", "Masque  83"), P, 25, 11)
+f.pill(369, 24, 100, "Mask  83", P, 25, 11)
 for i in range(4):
     x = i * 119
     f.rect(x, 59, 113, 63, G[0] if i == 3 else "F1F5F9")
     f.text(
         x + 56,
         76,
-        t("Frame ", "Image ") + str(i + 1),
+        "Frame " + str(i + 1),
         10.8,
-        G[2] if i == 3 else I,
+        G[2] if i == 3 else ENCRE,
         True,
     )
     f.text(x + 56, 93, "retro_run()", 9.7, S)
     f.text(
         x + 56,
         110,
-        t("Read pixels", "Lire les pixels")
-        if i == 3
-        else t("Simulation", "Simulation"),
+        "Read pixels" if i == 3 else "Emulate",
         10,
         G[2] if i == 3 else S,
         True,
@@ -878,14 +882,14 @@ f.panel(
     469,
     93,
     "B",
-    t("One pixel in the RGB565 frame buffer", "Un pixel dans le tampon RGB565"),
+    "Bit allocation in a 16-bit RGB565 pixel",
     B,
 )
 for i, (start, bits, C, ch) in enumerate(
     [
-        (0, 5, R, t("Red", "Rouge")),
-        (5, 6, G, t("Green", "Vert")),
-        (11, 5, B, t("Blue", "Bleu")),
+        (0, 5, R, "Red"),
+        (5, 6, G, "Green"),
+        (11, 5, B, "Blue"),
     ]
 ):
     x = 16 + start * 27.5
@@ -895,106 +899,76 @@ for i, (start, bits, C, ch) in enumerate(
     f.text(x + 13.75 * bits, 206, ch + "    " + str(bits) + " bits", 10.2, C[2], True)
 f.finish()
 
+# Figure 13 — observation
 f = Fig("observation", 236)
-f.section(
-    12,
-    t("The 112 values seen by one actor", "Les 112 valeurs que reçoit un acteur"),
-    B,
-    t("Grouped by role", "Par fonction"),
-)
-x = 0
-for j, (q, label, C) in enumerate(
+f.section(12, "Input variables by group", B, "112 variables per observation")
+# The caption also identifies the eight context variables.
+for j, (q, nom, teinte) in enumerate(
     [
-        (16, t("Ship", "Vaisseau"), B),
-        (8, t("Context", "Contexte"), O),
-        (40, t("Five object descriptions", "Cinq descriptions d’objets"), P),
-        (48, t("Two maps of nearby danger", "Deux cartes des dangers proches"), G),
+        (16, "Ship", B),
+        (8, "Context", ORANGE),
+        (40, "Objects", P),
+        (48, "Hazard maps", G),
     ]
 ):
-    w = q * W / 112
-    f.rect(x + 0.8, 22, w - 1.6, 28, C[3], r=3)
-    f.text(
-        x + w / 2,
-        40,
-        (str(q) + "  " + label) if q > 8 else q,
-        10.5,
-        WL,
-        True,
-        maxw=w - 5,
-    )
-    x += w
-f.panel(
-    0.5, 59, 222, 175, "A", t("One object, eight values", "Un objet, huit valeurs"), P
-)
+    x = [0, 107, 208, 315][j]
+    largeur = [102, 96, 102, 155][j]
+    f.pill(x, 22, largeur, nom + "  (" + str(q) + ")", teinte, 27, 10.5)
+f.panel(0.5, 59, 222, 175, "A", "Variables describing each object", P)
 for k, (lab, a) in enumerate(
     [
-        (t("Present?", "Présent ?"), "1"),
-        (t("Relative offsets", "Écarts relatifs"), "2"),
-        (t("Close-range offsets", "Écarts à courte distance"), "2"),
-        (t("Velocity components", "Composantes de vitesse"), "2"),
-        (t("Proximity", "Proximité"), "1"),
+        ("Presence flag", 1),
+        ("Position offsets", 2),
+        ("Short-range offsets", 2),
+        ("Velocity components", 2),
+        ("Proximity measure", 1),
     ]
 ):
     f.rect(10, 91 + k * 28, 203, 23, WL)
-    f.text(18, 106 + k * 28, lab, 10, I, False, "l")
+    f.text(18, 106 + k * 28, lab, 10, ENCRE, False, "l")
     f.text(197, 106 + k * 28, a, 11.3, P[2], True)
-f.panel(
-    231,
-    59,
-    238.5,
-    175,
-    "B",
-    t("Eight directions, three ranges", "Huit directions, trois distances"),
-    G,
-)
-cx, cy = 303, 158
-from math import pi, sin, cos
-
-for a in (59, 40, 21):
+f.panel(231, 59, 238.5, 175, "B", "Hazard distribution", G)
+f.text(261, 92, "by direction and distance range", 10.4, G[2], True, "l", 201)
+# Illustrative points. Radii show bins on a nonlinear scale.
+cx, cy = 302, 164
+for a in (57, 39, 18):
     f.dot(cx, cy, a, WL, G[1])
 for k in range(8):
     theta = pi / 8 + pi * k / 4
-    f.line(cx, cy, cx + 59 * cos(theta), cy + 59 * sin(theta), G[1], 0.7)
-for x, y in [(47, 0), (24, -23), (-16, 0), (-35, 35)]:
-    f.dot(cx + x, cy + y, 3.1, R[3])
-f.icon(cx, cy, 0, 21)
-for j, s in enumerate(
-    [
-        t("Example map", "Carte fictive"),
-        t("near  < 28", "près  < 28"),
-        t("28 ≤ d < 62", "28 ≤ d < 62"),
-        t("far  ≥ 62", "loin  ≥ 62"),
-        t("game units", "unités du jeu"),
-    ]
+    f.line(cx, cy, cx + 57 * cos(theta), cy + 57 * sin(theta), G[1], 0.7)
+for x, y in [(47, 0), (24, -23), (-14, 0), (-34, 35)]:
+    f.dot(cx + x, cy + y, 2.9, R[3])
+f.icon(cx, cy, 0, 19)
+for j, t in enumerate(
+    ["Example map", "d < 28", "28 ≤ d < 62", "d ≥ 62", "d in game units"]
 ):
-    f.text(415, 112 + 23 * j, s, 9.8, G[2] if not j else I, not j, maxw=87)
+    f.text(414, 121 + 23 * j, t, 9.8, G[2] if not j else ENCRE, not j, maxw=94)
 f.finish()
 
+# Figure 14 — actor
 f = Fig("actor", 239)
 f.section(
     12,
-    t("Forward pass on the first decision", "Premier calcul du réseau"),
+    "Actor computation at decision 1",
     P,
-    t("Measured outputs", "Sorties mesurées"),
+    "Reference run",
 )
 for j, (title, desc, C) in enumerate(
     [
-        ("112", t("inputs", "entrées"), B),
+        ("112", "Inputs", B),
         ("64", "tanh", P),
         ("64", "tanh", P),
-        ("15", t("logits", "logits"), G),
+        ("15", "Logits", G),
     ]
 ):
     x = j * 122
     f.rect(x, 22, 104, 46, C[0])
-    f.text(x + 52, 44, title, 17, C[2], True)
-    f.text(x + 52, 59, desc, 10, I)
+    f.text(x + 52, 39, desc, 10, ENCRE, True)
+    f.text(x + 52, 58, title, 13.5, C[2], True)
     if j < 3:
         f.arrow(x + 106, 45, x + 120, 45)
 p = d["neural"]["1"]["probabilities"]
-f.panel(
-    0.5, 78, 252, 159, "A", t("Nine movement choices", "Neuf directions possibles"), P
-)
+f.panel(0.5, 78, 252, 159, "A", "Probability by direction", P)
 for i, (x, y) in enumerate(
     [(1, 1), (1, 0), (2, 0), (2, 1), (2, 2), (1, 2), (0, 2), (0, 1), (0, 0)]
 ):
@@ -1004,54 +978,42 @@ for i, (x, y) in enumerate(
     f.text(
         left + 36,
         top + 14,
-        t(
-            [
-                "Neutral",
-                "Up",
-                "Up-right",
-                "Right",
-                "Down-right",
-                "Down",
-                "Down-left",
-                "Left",
-                "Up-left",
-            ],
-            [
-                "Neutre",
-                "Haut",
-                "Haut-droite",
-                "Droite",
-                "Bas-droite",
-                "Bas",
-                "Bas-gauche",
-                "Gauche",
-                "Haut-gauche",
-            ],
-        )[i],
+        [
+            "Neutral",
+            "Up",
+            "Up-right",
+            "Right",
+            "Down-right",
+            "Down",
+            "Down-left",
+            "Left",
+            "Up-left",
+        ][i],
         9.5,
         WL if i == 8 else S,
         True,
         maxw=68,
     )
-    f.text(left + 36, top + 29, pct(p[0][i]), 10.7, WL if i == 8 else I, True)
-f.panel(261, 78, 208.5, 159, "B", t("Button probabilities", "Probabilités d’appui"), B)
+    f.text(left + 36, top + 29, pct(p[0][i]), 10.7, WL if i == 8 else ENCRE, True)
+f.panel(261, 78, 208.5, 159, "B", "Button probabilities", B)
 for i, key in enumerate(["B", "Y", "A"]):
     val = p[i + 1][1]
     y = 120 + i * 33
     f.text(283, y + 4, key, 11, B[2], True)
     f.rect(298, y - 5, 104, 10, WL, r=3)
-    f.rect(298, y - 5, 104 * val / 100, 10, G[3] if val > 50 else O[3], r=3)
-    f.text(456, y + 4, pct(val), 10.3, I, True, "r")
+    f.rect(298, y - 5, 104 * val / 100, 10, G[3] if val > 50 else ORANGE[3], r=3)
+    f.text(456, y + 4, pct(val), 10.3, ENCRE, True, "r")
 f.text(
     365,
     218,
-    t("Press B and Y. Release A.", "Appuyer sur B et Y. Relâcher A."),
+    "B and Y pressed, A released",
     10.3,
     B[2],
     True,
 )
 f.finish()
 
+# Figure 15 — advantage
 f = Fig("advantage", 195)
 f.panel(
     0.5,
@@ -1059,40 +1021,37 @@ f.panel(
     469,
     116,
     "A",
-    t(
-        "Two steps before the end of a toy episode",
-        "Deux décisions avant la fin d’un épisode fictif",
-    ),
+    "Estimated values and rewards in a hypothetical episode",
     P,
 )
-for j, (ico, l, s, C) in enumerate(
+for j, (ico, libelle, s, C) in enumerate(
     [
-        (3, t("Now", "Maintenant"), "V = 2", P),
-        (0, t("Next state", "État suivant"), "V = 3", B),
-        (10, t("Finish", "Fin"), "V = 0", G),
+        (3, "Initial state", "V = 2", P),
+        (0, "Next state", "V = 3", B),
+        (10, "Terminal state", "V = 0", G),
     ]
 ):
     x = 11 + j * 167
     f.rect(x, 32, 112, 75, WL)
     f.icon(x + 56, 52, ico, 32)
-    f.text(x + 56, 83, l, 10.4, C[2], True)
-    f.text(x + 56, 98, s, 10.4, I)
+    f.text(x + 56, 83, libelle, 10.4, C[2], True)
+    f.text(x + 56, 98, s, 10.4, ENCRE)
     if j < 2:
-        f.text(x + 139, 60, ["r = 1", "r = 4"][j], 10.2, I, True)
+        f.text(x + 139, 60, ["r = 1", "r = 4"][j], 10.2, ENCRE, True)
         f.arrow(x + 117, 70, x + 161, 70, C[3])
 f.metrics(
     126,
     [
-        (num(1 + 0.997 * 3 - 2, 3), t("first prediction error", "premier écart"), B),
-        ("+1", t("last prediction error", "dernier écart"), P),
+        (num(1 + 0.997 * 3 - 2, 3), "First error", B),
+        ("+1", "Last error", P),
         (
             num(1 + 0.997 * 3 - 2 + 0.997 * 0.965, 3),
-            t("first advantage", "premier avantage"),
+            "First advantage",
             G,
         ),
         (
             num(1 + 0.997 * 3 + 0.997 * 0.965, 3),
-            t("critic target", "cible du critique"),
+            "Critic target",
             G,
         ),
     ],
@@ -1100,19 +1059,21 @@ f.metrics(
 )
 f.finish()
 
+# Figure 16 — ppo
 f = Fig("ppo", 219)
 f.section(
     12,
-    t("PPO objective for one decision", "Objectif de PPO pour une décision"),
+    "Contribution to the PPO objective",
     P,
-    t("Illustrative advantages of +1 and −1", "Avantages fictifs de +1 et −1"),
+    "Fixed advantages of +1 and −1",
 )
 
 
 def xy(x, y):
-    return 47 + (x - 0.4) * 330, 97 - y * 48
+    return 47 + (x - 0.4) * 330, 97 - y * 45
 
 
+f.text(5, 31, "L(q, A)", 9.6, ENCRE, True, "l")
 for x in [0.4, 0.6, 0.8, 1.0, 1.2, 1.4, 1.6]:
     a, _ = xy(x, 0)
     f.line(
@@ -1120,7 +1081,7 @@ for x in [0.4, 0.6, 0.8, 1.0, 1.2, 1.4, 1.6]:
         23,
         a,
         171,
-        O[3] if x in [0.8, 1.2] else LINE,
+        ORANGE[3] if x in [0.8, 1.2] else LINE,
         0.8,
         [3, 2] if x in [0.8, 1.2] else None,
     )
@@ -1128,7 +1089,7 @@ for x in [0.4, 0.6, 0.8, 1.0, 1.2, 1.4, 1.6]:
 for y in [-1, 0, 1]:
     _, b = xy(1, y)
     f.line(47, b, 443, b, S if not y else LINE, 0.7)
-    f.text(36, b + 3.5, str(y), 10, S, True, "r")
+    f.text(36, b + 3.5, n(y), 10, S, True, "r")
 for start, end, fun, C in [
     (0.4, 1.2, lambda x: x, G),
     (1.2, 1.6, lambda x: 1.2, G),
@@ -1138,24 +1099,22 @@ for start, end, fun, C in [
     f.line(*xy(start, fun(start)), *xy(end, fun(end)), C[3], 2.8)
 f.dot(*xy(1.5, 1.2), 3.8, G[3], WL)
 f.dot(*xy(0.8, -0.8), 3.8, R[3], WL)
-f.text(408, 57, t("Gain capped", "Gain plafonné"), 9.6, G[2], True)
-f.text(107, 153, t("Clipped", "Écrêtage"), 9.6, R[2], True)
-f.text(107, 47, t("Advantage +1", "Avantage +1"), 10, G[2], True)
-f.text(390, 125, t("Advantage −1", "Avantage −1"), 10, R[2], True)
+f.text(408, 57, "Plateau at 1.2", 9.6, G[2], True)
+f.text(107, 161, "Plateau at −0.8", 9.6, R[2], True)
+f.text(107, 39, "A = +1", 10, G[2], True)
+f.text(402, 124, "A = −1", 10, R[2], True)
 f.text(
     235,
     208,
-    t(
-        "New probability divided by the previous probability",
-        "Nouvelle probabilité divisée par la probabilité précédente",
-    ),
+    "Ratio q of current action probability to probability at collection",
     10.5,
-    I,
+    ENCRE,
     True,
 )
 f.finish()
 
 
+# Figure 17 — reward
 f = Fig("reward", 206)
 f.panel(
     0.5,
@@ -1163,26 +1122,23 @@ f.panel(
     469,
     121,
     "A",
-    t(
-        "One safe move earns 300 points and a capsule",
-        "Une décision qui rapporte 300 points et une capsule",
-    ),
+    "Reward for a 300-point increase and one capsule",
     G,
 )
-for j, (v, l, C) in enumerate(
+for j, (v, libelle, C) in enumerate(
     [
-        ("+3", t("Score gain", "Points gagnés"), B),
-        ("+4", t("New meter slot", "Jauge avancée"), G),
-        ("+" + num(0.03, 2), t("Step bonus", "Prime par pas"), O),
-        (num(7.03, 2), t("Subtotal", "Sous-total"), P),
+        ("3", "Score gain ÷ 100", B),
+        ("4", "Meter advance", G),
+        (num(0.03, 2), "Per-decision bonus", ORANGE),
+        (num(7.03, 2), "Subtotal", P),
     ]
 ):
     x = 11 + j * 116
     f.rect(x, 32, 100, 46, WL)
     f.text(x + 50, 52, v, 13, C[2], True)
-    f.text(x + 50, 69, l, 9.5, I)
-    if j == 2:
-        f.text(x + 108, 59, "=", 11, I, True)
+    f.text(x + 50, 69, libelle, 9.5, ENCRE)
+    if j < 3:
+        f.text(x + 108, 59, "=" if j == 2 else "+", 11, ENCRE, True)
 f.text(
     235,
     104,
@@ -1194,37 +1150,38 @@ f.text(
 f.metrics(
     132,
     [
-        ("−6", t("death before shaping", "mort avant ajustement"), R),
-        ("+3", t("finish the exercise alive", "exercice terminé en vie"), G),
+        ("−6", "Failure before adjustment", R),
+        ("+3", "Survival at exercise end", G),
         (
             "× " + num(0.29, 2),
-            t("optional terrain term", "terme de terrain facultatif"),
-            O,
+            "Wall coefficient",
+            ORANGE,
         ),
     ],
     71,
 )
 f.finish()
 
+# Figure 18 — general
 f = Fig("general", 238)
 f.section(
     12,
-    t("A   Four saved general policies", "A   Quatre versions du réseau général"),
+    "A   General model scores",
     B,
-    t("Scores after at most 1,500 decisions", "Scores après au plus 1 500 décisions"),
+    "Limit of 1,500 decisions per game",
 )
 lab = [
-    t("0.81 M", "0,81 M"),
-    t("1.44 M", "1,44 M"),
-    t("2.94 M", "2,94 M"),
-    t("4.03 M", "4,03 M"),
+    "0.81 M",
+    "1.44 M",
+    "2.94 M",
+    "4.03 M",
 ]
 f.table(
     20,
     [
-        t("Training decisions", "Décisions de pratique"),
-        t("Most likely actions", "Choix les plus probables"),
-        t("Mean of 5 draws", "Moyenne de 5 tirages"),
+        "Training decisions",
+        "Deterministic score",
+        "Five-game mean",
     ],
     [[s, n(a), n(b)] for s, (a, b) in zip(lab, d["general"])],
     [145, 167, 158],
@@ -1233,27 +1190,28 @@ f.table(
 )
 f.section(
     139,
-    t("B   Mask inputs and play again", "B   Masquer des entrées et rejouer"),
+    "B   Mean score after masking",
     P,
-    t("25 draws per case", "25 tirages par condition"),
+    "25 games per condition",
 )
 f.bars(
     148,
     [
-        t("Intact", "Complet"),
-        t("No objects", "Sans objets"),
-        t("No clock", "Sans horloge"),
+        "All inputs",
+        "Objects masked",
+        "Time masked",
     ],
     d["ablation"][-1],
     [G, R, P],
     12000,
     [0, 3000, 6000, 9000, 12000],
-    105,
-    305,
+    117,
+    293,
     23,
 )
 f.finish()
 
+# Figure 19 — guard
 f = Fig("guard", 219)
 f.panel(
     0.5,
@@ -1261,32 +1219,29 @@ f.panel(
     469,
     126,
     "A",
-    t(
-        "One practice attempt, starting at a saved state",
-        "Un essai à partir d’un état sauvegardé",
-    ),
+    "Segment length and test margin from a saved state",
     B,
 )
 f.icon(33, 62, 9, 40)
 f.arrow(56, 62, 70, 62)
 f.rect(75, 45, 230, 36, P[3])
-f.rect(308, 45, 144, 36, O[3])
-f.text(190, 66, t("45 decisions to keep", "45 décisions à conserver"), 11, WL, True)
-f.text(380, 66, t("28 more to check", "28 de plus à vérifier"), 10.5, WL, True)
-f.line(306, 35, 306, 111, I, 1, [2, 3])
-f.text(185, 102, t("Proposed handoff", "Relais proposé"), 10.3, I, True)
+f.rect(308, 45, 144, 36, ORANGE[3])
+f.text(190, 66, "Target segment of 45 decisions", 11, WL, True)
+f.text(380, 66, "28 extra decisions", 10.5, WL, True)
+f.line(306, 35, 306, 111, ENCRE, 1, [2, 3])
+f.text(185, 102, "Proposed switch", 10.3, ENCRE, True)
 f.arrow(242, 99, 300, 99)
-f.text(380, 103, t("Survival check", "Test de survie"), 10, O[2], True)
-for j, (l, r, C) in enumerate(
+f.text(380, 103, "Survival test", 10, ORANGE[2], True)
+for j, (libelle, r, C) in enumerate(
     [
         (
-            t("Crash during the extension", "Accident dans la marge"),
-            t("Reject this candidate", "Rejeter ce candidat"),
+            "Collision in test margin",
+            "Reject candidate",
             R,
         ),
         (
-            t("Survive all 73 decisions", "Survivre aux 73 décisions"),
-            t("Rank, then look for a cue", "Classer et chercher un repère"),
+            "Survival for 73 decisions",
+            "Rank and fit threshold",
             G,
         ),
     ]
@@ -1294,32 +1249,30 @@ for j, (l, r, C) in enumerate(
     y = 136 + j * 43
     f.rect(0, y, W, 36, C[0])
     f.icon(22, y + 18, 6 if not j else 11, 29)
-    f.text(46, y + 22, l, 10.5, C[2], True, "l")
+    f.text(46, y + 22, libelle, 10.5, C[2], True, "l")
     f.arrow(220, y + 18, 250, y + 18, C[3])
     f.text(264, y + 22, r, 10.5, C[2], True, "l")
 f.finish()
 
+# Figure 20 — three-routes
 f = Fig("three-routes", 197)
 f.table(
     1,
     [
-        t("A    Route", "A    Trajet"),
-        t("Actors", "Acteurs"),
-        t("Decisions", "Décisions"),
-        t("Score", "Score"),
-        t("Losses", "Morts"),
+        "A    Controller",
+        "Actors",
+        "Decisions",
+        "Score",
+        "Lives lost",
     ],
     [
         [s, n(r[4]), n(r[3]), n(r[0]), str(r[1])]
         for s, r in zip(
-            t(
-                ["Timed", "Timed branch", "Visual handoffs"],
-                ["Minuté", "Variante minutée", "Repères visuels"],
-            ),
+            ["Timed", "Timed variant", "Visual switches"],
             d["runs"],
         )
     ],
-    [151, 74, 90, 91, 64],
+    [131, 71, 89, 89, 90],
     24,
     {3: G},
 )
@@ -1329,45 +1282,48 @@ f.panel(
     469,
     90,
     "B",
-    t("Two forward targets can tie", "Deux cibles peuvent être à égalité"),
-    O,
+    "Equal weighted distances in exact arithmetic",
+    ORANGE,
 )
 for j, (x, y) in enumerate([(79, 6), (27, 86)]):
     f.rect(10 + 230 * j, 136, 219, 47, WL)
-    f.text(119 + 230 * j, 154, t("Target ", "Cible ") + str(j + 1), 10.6, O[2], True)
-    f.text(119 + 230 * j, 173, f"{x} + {num(.65,2)} × {y} = {num(82.9)}", 11.3, I, True)
+    f.text(119 + 230 * j, 154, "Target " + str(j + 1), 10.6, ORANGE[2], True)
+    f.text(
+        119 + 230 * j, 173, f"{x} + {num(.65,2)} × {y} = {num(82.9)}", 11.3, ENCRE, True
+    )
 f.finish()
 
+# Figure 21 — cue-rule
 f = Fig("cue-rule", 217)
 f.row(
     1,
     [
         (
             2,
-            "A   256 × 224",
-            t("A raw frame", "Une image brute"),
-            t("from Snes9x", "de Snes9x"),
+            "A   Snes9x frame",
+            "256 × 224 pixels",
+            "in RGB565 format",
             B,
         ),
         (
             7,
-            t("896 tiles", "896 cases"),
-            t("Sum the light", "Additionner la lumière"),
-            t("in each 8 × 8 tile", "dans chaque carré 8 × 8"),
+            "896 tiles",
+            "Sum intensities",
+            "over 8 × 8 pixels",
             B,
         ),
         (
             6,
-            t("Contrast", "Contraste"),
-            t("Outside the range", "Hors des valeurs"),
-            t("seen so far?", "déjà vues ?"),
-            O,
+            "Contrast",
+            "Gap from prior",
+            "extremes",
+            ORANGE,
         ),
         (
             9,
-            t("Save one rule", "Garder une règle"),
-            t("Tile, direction", "Case, sens"),
-            t("and threshold", "et seuil"),
+            "Selected test",
+            "Tile, direction",
+            "and threshold",
             G,
         ),
     ],
@@ -1378,17 +1334,17 @@ f.panel(
     469,
     116,
     "B",
-    t("What remains during a game?", "Que reste-t-il pendant la partie ?"),
+    "Test on the selected tile after each decision",
     P,
 )
 f.rect(13, 133, 144, 64, WL)
 f.icon(42, 165, 7, 41)
-f.text(108, 159, t("Measure", "Mesurer"), 10.3, P[2], True)
-f.text(108, 174, t("one tile", "une case"), 10.3, P[2], True)
+f.text(108, 159, "Sum over", 10.3, P[2], True)
+f.text(108, 174, "64 pixels", 10.3, P[2], True)
 for j, (decision, effect, C) in enumerate(
     [
-        (t("Within range", "Même plage"), t("Same actor", "Même acteur"), B),
-        (t("Crossed", "Seuil franchi"), t("Next actor", "Acteur suivant"), G),
+        ("Threshold not crossed", "Same actor", B),
+        ("Threshold crossed", "Next actor", G),
     ]
 ):
     y = 135 + j * 40
@@ -1398,14 +1354,18 @@ for j, (decision, effect, C) in enumerate(
     f.pill(343, y, 114, effect, C, 26)
 f.finish()
 
+# Figure 22 — flash
 f = Fig("flash", 266)
-for i, j in enumerate((13570, 13571, 13572)):
+gate = d["gate"]
+actif = gate["index"] + 1
+decision = gate["step"]
+for i, j in enumerate((decision - 1, decision, decision + 1)):
     x = 159 * i
     f.frame(x, 23, j, 152)
     if i < 2:
         f.rect(
-            x + 32 * 152 / 256 - 1,
-            23 + 128 * 152 / 256 - 1,
+            x + (gate["tile"] % 32) * 8 * 152 / 256 - 1,
+            23 + (gate["tile"] // 32) * 8 * 152 / 256 - 1,
             8 * 152 / 256 + 2,
             8 * 152 / 256 + 2,
             None,
@@ -1414,53 +1374,58 @@ for i, j in enumerate((13570, 13571, 13572)):
             1.35,
         )
         f.arrow(x + 45, 23 + 98, x + 26, 23 + 82, "45FFC6")
-    f.text(x + 76, 13, t("Decision ", "Décision ") + n(j), 10.7, I, True)
+    f.text(
+        x + 76,
+        13,
+        "Actor " + str(actif + (i == 2)) + " · Decision " + n(j),
+        9.8,
+        P[2] if i < 2 else G[2],
+        True,
+        maxw=151,
+    )
     mask, xx, yy, score, bright = d["actions"][str(j)][-1]
     f.pill(x, 161, 152, cmd(mask), P if i < 2 else G, 21)
 f.section(
     199,
-    t(
-        "Actor 319    /    Light at the end of its passage",
-        "Acteur 319    /    Lumière en fin de passage",
-    ),
+    "Tile intensity sum for actor 319",
     P,
-    t("Percent of maximum", "Pourcentage du maximum"),
+    "Theoretical maximum of 11,968",
 )
-values = [
+valeurs = [
     d["brightness"][-2],
-    d["gate"]["previous_extreme"],
-    d["gate"]["twice_threshold"] / 2,
-    d["gate"]["boundary"],
+    gate["previous_extreme"],
+    gate["twice_threshold"] / 2,
+    gate["boundary"],
 ]
-f.metrics(
-    207,
-    [
-        (pct(100 * b / 11968), lab, C)
-        for b, lab, C in zip(
-            values,
-            t(
-                ["Prior reading", "Previous peak", "Threshold", "Trigger"],
-                ["Mesure précédente", "Maximum antérieur", "Seuil", "Déclenchement"],
-            ),
-            [B, B, O, G],
-        )
-    ],
-    57,
-)
+for k, (val, nom, teinte) in enumerate(
+    zip(
+        valeurs,
+        ["Before switch", "Prior maximum", "Fitted threshold", "Threshold crossed"],
+        [B, B, ORANGE, G],
+    )
+):
+    x = k * 119
+    f.rect(x, 207, 113, 57, teinte[0], r=5)
+    f.text(x + 56.5, 221, nom, 9.6, ENCRE, True, maxw=105)
+    f.text(x + 56.5, 240, num(val, 1 if k == 2 else 0), 12.8, teinte[2], True)
+    f.text(x + 56.5, 256, pct(100 * val / (64 * (2 * 31 + 63 + 2 * 31))), 10, S)
 f.finish()
 
+ap = json.loads((root / "appendix.json").read_text())
+stages = d["stages"]
+# Figure 23 — practice
 f = Fig("practice", 259)
 f.section(
     12,
-    t("Retry events by practice starting stage", "Reprises selon le niveau de départ"),
+    "Retries by stage at the start of the attempt",
     B,
-    t("One event per failed attempt", "Une reprise par échec consigné"),
+    "386 recorded retries",
 )
 f.bars(
     23,
-    [t("Stage ", "Niveau ") + str(k + 1) for k in range(10)],
+    ["Stage " + str(k + 1) for k in range(10)],
     [r["retries"] for r in d["stages"]],
-    [R if j == 6 else O if j in (2, 7, 8) else B for j in range(10)],
+    [R if j == 6 else ORANGE if j in (2, 7, 8) else B for j in range(10)],
     160,
     [0, 40, 80, 120, 160],
     70,
@@ -1470,28 +1435,30 @@ f.bars(
 f.metrics(
     208,
     [
-        (n(1669), t("attempts started", "essais lancés"), B),
-        (n(1281), t("accepted in training", "passages validés"), P),
-        ("231", t("later removed", "retirés ensuite"), R),
-        (n(1050), t("retained", "conservés"), G),
+        (n(sum(r["attempts"] for r in stages)), "Attempts started", B),
+        (n(ap["journal_counts"]["accepted"]), "Accepted segments", P),
+        (n(sum(r["discarded"] for r in stages)), "Removed segments", R),
+        (n(sum(r["exits"] for r in stages)), "Retained segments", G),
     ],
     49,
 )
 f.finish()
 
+# Figure 24 — bestiary
 f = Fig("bestiary", 236)
 f.image("assets/foes.jpg", 0, 1, W, W * 793 / 1983, 6)
 f.labelart(165, True)
 for j, s in enumerate(
-    t(
-        ["Drones", "Stone heads", "Vines", "Cell"],
-        ["Drones", "Têtes de pierre", "Lianes", "Cellule"],
-    )
+    ["Drones", "Stone heads", "Jointed vines", "Pincer cell"]
 ):
+    x, y = 7 + j % 2 * W / 2, 8 + j // 2 * W * 793 / (2 * 1983)
+    f.rect(x, y, 17, 17, pal[j][0], pal[j][2], 4, 0.55)
+    f.text(x + 8.5, y + 12, chr(65 + j), 10.5, pal[j][2], True)
     f.pill(j * 119, 198, 113, chr(65 + j) + "    " + s, pal[j], 33, 10.5)
 f.finish()
 
 
+# Figures 25 to 34 — decision indices for the two frames in each stage.
 pairs = [
     (861, 2120),
     (4180, 5320),
@@ -1522,122 +1489,108 @@ for k, (st, pair) in enumerate(zip(d["stages"], pairs), 1):
             9.6,
         )
     stats = [
-        ("+" + n(st["gain"]), t("points won", "points gagnés"), G),
-        (n(st["exits"]), t("handoffs", "relais visuels"), P),
+        (n(st["gain"]), "Gain (points)", G),
+        (n(st["exits"]), "Switches", P),
         (
             n(st["retries"]),
-            t("retry", "reprise") if st["retries"] == 1 else t("retries", "reprises"),
-            O,
+            "Retries",
+            ORANGE,
         ),
-        (n(st["backtracks"]), t("backtracks", "retours en arrière"), B),
+        (n(st["backtracks"]), "Backtracks", B),
     ]
     for b, (stat, lab, C) in enumerate(stats):
         y = 166 + 47.5 * b
         f.rect(187, y, 96, 42, C[0])
-        f.text(235, y + 18, stat, 13, C[2], True)
-        f.text(235, y + 33, lab, 9.2, I, False, maxw=90)
+        f.text(235, y + 15.5, lab, 9.4, ENCRE, True, maxw=90)
+        f.text(235, y + 32.5, stat, 12.2, C[2], True)
     f.finish()
 
+# Figure 35 — proof
 f = Fig("proof", 220)
 for k, (shot, name) in enumerate(
     [
-        (37916, t("Last command", "Dernière commande")),
-        ("after-2600", t("Credits", "Générique")),
-        ("after-6750", t("Next challenge", "Défi suivant")),
+        (37916, "Last action"),
+        ("after-2600", "Credits"),
+        ("after-6750", "Next loop announced"),
     ]
 ):
     x = k * 159
     f.frame(x, 1, shot, 152)
     f.pill(x, 139, 152, name, [B, P, G][k], 22)
+images = compl["images"]
 f.metrics(
     169,
     [
-        (n(4000), t("menu frames", "images des menus"), B),
-        ("341", t("waiting for a target", "attente de la cible"), O),
-        (n(151664), t("under neural control", "sous contrôle neuronal"), P),
-        (n(6908), t("neutral afterwards", "neutres ensuite"), G),
+        (n(images["start"]) + " frames", "Menus", B),
+        (n(images["cue_wait"]) + " frames", "Wait for target", ORANGE),
+        (n(images["frames"]) + " frames", "Neural control", P),
+        (n(images["extra_passive_frames"]) + " frames", "Passive ending", G),
     ],
     49,
 )
 f.finish()
 
+# Figure 36 — stress
 f = Fig("stress", 220)
 f.section(
     13,
-    t(
-        "Successful clears in the paired stress study",
-        "Victoires lors des tests de perturbation",
-    ),
+    "First loops completed by condition",
     B,
-    t("Same changes for both controllers", "Mêmes changements pour les deux joueurs"),
+    "23 trials per controller",
 )
 records = d["robustness"]
 f.table(
     24,
     [
-        t("Change", "Perturbation"),
-        t("Timed", "Minuté"),
-        t("Visual", "Visuel"),
-        t("Runs per policy", "Essais par joueur"),
+        "Test condition",
+        "Timed",
+        "Hybrid",
+        "Trials per controller",
     ],
     [
         [label, str(r[2]), str(s[2]), str(r[3])]
         for r, s, label in zip(
             records[:5],
             records[5:],
-            t(
-                [
-                    "Standard start",
-                    "Menu timing",
-                    "Wait after menus",
-                    "Longer press",
-                    "Sampled actions",
-                ],
-                [
-                    "Départ habituel",
-                    "Décalage au menu",
-                    "Attente après les menus",
-                    "Appui prolongé",
-                    "Actions tirées au sort",
-                ],
-            ),
+            [
+                "Reference start",
+                "Menu timing shift",
+                "Wait after menus",
+                "Extended press",
+                "Sampled actions",
+            ],
         )
     ],
-    [172, 82, 78, 138],
+    [170, 82, 76, 142],
     23,
     {1: B, 3: G, 4: G},
 )
+
+
+def bilan_perturbe(lignes):
+    return f"{sum(r[2] for r in lignes)} / {sum(r[3] for r in lignes)}"
+
+
 f.metrics(
     170,
     [
-        (
-            "0 / 22",
-            t("timed, altered starts or actions", "minuté, avec perturbation"),
-            R,
-        ),
-        (
-            "6 / 22",
-            t("visual, altered starts or actions", "visuel, avec perturbation"),
-            B,
-        ),
-        (
-            "0 / 6",
-            t("new effective action streams", "séquences réellement différentes"),
-            O,
-        ),
+        (bilan_perturbe(records[1:5]), "Timed, perturbed", R),
+        (bilan_perturbe(records[6:10]), "Hybrid, perturbed", B),
+        ("None", "Clears after divergence", ORANGE),
     ],
     48,
 )
 f.finish()
 
+# Figure 37 — throughput
 f = Fig("throughput", 239)
 f.section(
     13,
-    t("Training decisions per second", "Décisions d’apprentissage par seconde"),
+    "Median throughput in decisions per second",
     B,
-    t("Median of three runs per device", "Médiane de trois essais par configuration"),
+    "Three trials per configuration",
 )
-names = ["Apple M2 · CPU", "Apple M2 · MPS", "PC · CPU", "RTX 2060 SUPER"]
+names = ["Apple M2 · CPU", "Apple M2 · MPS", "PC · CPU", "RTX 2060 SUPER · CUDA"]
 f.bars(
     24,
     names,
@@ -1645,17 +1598,17 @@ f.bars(
     [B, P, B, P],
     2000,
     [0, 500, 1000, 1500, 2000],
-    124,
-    286,
+    146,
+    264,
     23,
 )
 f.table(
     140,
     [
-        t("Configuration", "Configuration"),
-        t("Wall time", "Temps total"),
-        t("Collection", "Collecte"),
-        t("Updates", "Mises à jour"),
+        "Configuration",
+        "Total time",
+        "Collection",
+        "Updates",
     ],
     [
         [s]
@@ -1670,29 +1623,32 @@ f.table(
 )
 f.finish()
 
+# Figure 38 — cost
 f = Fig("cost", 225)
 f.section(
     13,
-    t("Visual practice in seven sessions", "Entraînement visuel en sept séances"),
+    "Training settings and results by session",
     B,
-    t("Apple M2 CPU", "Processeur du Mac M2"),
+    "Mac M2 CPU",
 )
-act = [293, 242, 15, 50, 169, 55, 226]
-choices = ["45 + 28", "45 + 28", "15 + 12", "12 + 10", "36 + 26", "17 + 12", "36 + 26"]
+seances = compl["seances"]
+act = [s["retained"] for s in seances]
+choices = [f"{s['span']} + {s['guard']}" for s in seances]
+minutes, secondes = divmod(round(d["practice_seconds"]), 60)
 f.table(
     23,
     [
-        t("Session", "Séance"),
-        t("Goal + guard", "Cible + marge"),
-        t("Terrain", "Terrain"),
-        t("Samples", "Décisions"),
-        t("Retained actors", "Acteurs retenus"),
+        "Session",
+        "Target + margin",
+        "Walls",
+        "Decisions",
+        "Retained actors",
     ],
     [
         [
             str(i + 1),
             choices[i],
-            t("Yes", "Oui") if i in (2, 3, 5) else t("No", "Non"),
+            "Yes" if seances[i]["parois"] else "No",
             n(int(a["ppo_samples"])),
             n(act[i]),
         ]
@@ -1700,97 +1656,93 @@ f.table(
     ],
     [73, 104, 76, 101, 116],
     19,
-    {3: O, 4: O, 6: O},
+    {3: ORANGE, 4: ORANGE, 6: ORANGE},
 )
 f.metrics(
     182,
     [
         (
             n(d["runs"][-1][-1]),
-            t("exploratory decisions", "décisions exploratoires"),
+            "Training decisions",
             P,
         ),
         (
-            t("31 min 39 s", "31 min 39 s"),
-            t("estimated active time", "temps actif estimé"),
+            f"{minutes} min {secondes} s",
+            "Estimated active time",
             B,
         ),
-        (n(sum(act)), t("actors retained", "acteurs retenus"), G),
+        (n(sum(act)), "Retained actors", G),
     ],
     41,
 )
 f.finish()
 
+# Figure 39 — matched-window
 f = Fig("matched-window", 182)
 f.section(
     12,
-    t(
-        "Points after 6,000 post-menu frames",
-        "Points après 6 000 images de jeu hors menus",
-    ),
+    "Score after 6,000 frames excluding menus",
     B,
-    t("One fixed start", "Un départ fixe"),
+    "Reference start",
 )
 f.bars(
     25,
     [
-        t("October", "Octobre"),
-        t("General", "Général"),
-        t("Timed", "Minuté"),
-        t("Visual", "Visuel"),
+        "October phase 7",
+        "General model",
+        "Timed",
+        "Hybrid",
     ],
-    [10200, 15000, 12100, 16000],
-    [B, P, O, G],
+    compl["fenetre"]["scores"],
+    [B, P, ORANGE, G],
     16000,
     [0, 4000, 8000, 12000, 16000],
-    87,
-    325,
+    113,
+    299,
     22,
 )
 f.pill(
     0,
     142,
     470,
-    t(
-        "The timed route clears all ten stages despite its lower opening score.",
-        "Le trajet minuté termine les dix niveaux malgré un score initial plus faible.",
-    ),
-    O,
+    "At this point, the hybrid controller scored 5,800 points more than the phase 7 model.",
+    ORANGE,
     37,
     10.5,
 )
 f.finish()
 
+# Figure 40 — rebuild
 f = Fig("rebuild", 201)
 f.row(
     1,
     [
         (
             9,
-            t("Cartridge file", "Copie du jeu"),
-            t("Local input", "Fichier local"),
-            t("Verify the version", "Vérifier la version"),
+            "Game copy",
+            "Verified local",
+            "version",
             B,
         ),
         (
             4,
             "Snes9x",
-            t("Build one core", "Compiler le cœur"),
-            t("Test the buttons", "Tester les boutons"),
+            "Build core",
+            "and test buttons",
             B,
         ),
         (
             3,
-            t("Weights", "Poids"),
+            "Weights",
             "reperes.npz",
-            t("Check the files", "Vérifier les fichiers"),
+            "Digest verified",
             P,
         ),
         (
             11,
-            t("Replay", "Rejouer"),
-            t("Compare commands", "Comparer les touches"),
-            t("and handoffs", "et les relais"),
+            "Evaluation",
+            "Compare buttons",
+            "and actor switches",
             G,
         ),
     ],
@@ -1799,30 +1751,22 @@ f.strip(96, 2)
 f.labelart(177)
 f.finish()
 
+# Figure 41 — outlook
 f = Fig("outlook", 164)
 f.strip(1, 1)
 f.labelart(82)
-f.metrics(
-    113,
-    [
-        (
-            t("Timing", "Synchronisation"),
-            t("Proof on the fixed route", "Preuve sur le trajet fixe"),
-            G,
-        ),
-        (t("Recovery", "Récupération"), t("Open question", "Question ouverte"), O),
-        (
-            t("Second loop", "Deuxième tour"),
-            t("Outside the evaluation", "Hors évaluation"),
-            P,
-        ),
-    ],
-    49,
+f.table(
+    111,
+    ["Reference run", "Recovery after deviation", "Second loop"],
+    [["Reproduced", "Unconfirmed", "Start observed"]],
+    [140, 190, 140],
+    26,
 )
 f.finish()
 
 
 camera = json.loads((root / "camera.json").read_text())
+# Figure 4 — camera
 f = Fig("camera", 245)
 f.frame(0, 1, "ready", 106)
 f.panel(
@@ -1831,23 +1775,20 @@ f.panel(
     355.5,
     92,
     "A",
-    t(
-        "From a color buffer to one input plane",
-        "Du tampon couleur à une couche d’entrée",
-    ),
+    "Preprocessing each frame in the observation",
     B,
 )
 for i, (size, unit) in enumerate(
     [
-        ("256 × 224", t("RGB frame", "Image RVB")),
-        ("256 × 224", t("Grayscale", "Niveaux de gris")),
-        ("84 × 84", t("Bilinear resize", "Filtre bilinéaire")),
+        ("256 × 224", "RGB frame"),
+        ("256 × 224", "Grayscale"),
+        ("84 × 84", "Bilinear resizing"),
     ]
 ):
     x = 124 + i * 118
     f.rect(x, 35, 99, 48, WL)
     f.text(x + 49, 55, size, 12, B[2], True)
-    f.text(x + 49, 71, unit, 9.5, I)
+    f.text(x + 49, 71, unit, 9.5, ENCRE)
     if i < 2:
         f.arrow(x + 102, 59, x + 114, 59)
 for j, data in enumerate(camera["stack"]):
@@ -1867,29 +1808,29 @@ for j, data in enumerate(camera["stack"]):
                     stroke=0,
                 )
     delta = (
-        t("First frame", "Image initiale")
+        "First array"
         if j == 0
-        else str(camera["changed"][j - 1]) + t(" values changed", " valeurs modifiées")
+        else str(camera["changed"][j - 1]) + " changed pixels"
     )
-    f.text(x + 55, 229, t("Frame ", "Image ") + str(1133 + j), 9.5, I, True)
+    f.text(x + 55, 229, "Frame " + n(1133 + j), 9.5, ENCRE, True)
     f.text(x + 55, 241, delta, 9.4, S, maxw=106)
 f.finish()
 
 
-ap = json.loads((root / "appendix.json").read_text())
+# Figure 42 — fixed-inputs
 f = Fig("fixed-inputs", 214)
 f.section(
     13,
-    t("A   Same samples, two batch sizes", "A   Mêmes exemples, deux tailles de lot"),
+    "A   Time by batch size",
     P,
-    t("Median time for five passes", "Durée médiane de cinq passages"),
+    "Median time for five passes",
 )
 f.table(
     25,
     [
-        t("Device", "Matériel"),
-        t("Groups of 512", "Groupes de 512"),
-        t("One group of 8,192", "Un groupe de 8 192"),
+        "Hardware",
+        "Batches of 512 samples",
+        "One batch of 8,192",
     ],
     [
         [s, num(row["large512"]) + " ms", num(row["large8192"]) + " ms"]
@@ -1904,7 +1845,7 @@ f.panel(
     469,
     74,
     "B",
-    t("Why the number of updates changes", "Pourquoi le nombre de mises à jour change"),
+    "Update count over five passes through 8,192 samples",
     B,
 )
 for k in range(16):
@@ -1913,10 +1854,7 @@ f.rect(12, 190, 206, 11, P[3], r=1)
 f.text(
     233,
     179,
-    t(
-        "16 steps per pass    ×    5    =    80 steps",
-        "16 mises à jour par passage    ×    5    =    80",
-    ),
+    "16 batches per pass × 5 = 80 updates",
     10.3,
     B[2],
     True,
@@ -1926,10 +1864,7 @@ f.text(
 f.text(
     233,
     200,
-    t(
-        "1 step per pass      ×    5    =    5 steps",
-        "1 mise à jour par passage    ×    5    =    5",
-    ),
+    "1 batch per pass × 5 = 5 updates",
     10.3,
     P[2],
     True,
@@ -1938,38 +1873,39 @@ f.text(
 )
 f.finish()
 
+# Figure 43 — lineage
 f = Fig("lineage", 207)
 f.section(
     13,
-    t("Which actor started which training run?", "Quel acteur a servi au départ ?"),
+    "Parameter origins for each training campaign",
     P,
-    t("Selected branches", "Branches retenues"),
+    "Target and margin in decisions",
 )
 for j, (label, sub, C, route, title, subr) in enumerate(
     [
         (
-            "230 400" if FR else "230,400",
-            t("M2 training decisions", "décisions du M2"),
+            "230,400",
+            "decisions on M2",
             B,
-            t("First specialist chain", "Première chaîne"),
-            t("Stage two reached", "Niveau deux atteint"),
-            t("56 + 42 at first", "56 + 42 au départ"),
+            "Initial segments",
+            "Stage 2 reached",
+            "Target 56, margin 42",
         ),
         (
-            "422 400" if FR else "422,400",
-            t("M2 training decisions", "décisions du M2"),
+            "422,400",
+            "decisions on M2",
             P,
-            t("Timed campaign", "Campagne minutée"),
-            t("Two complete routes", "Deux trajets complets"),
-            t("50 + 38 at first", "50 + 38 au départ"),
+            "Fixed durations",
+            "Two complete runs",
+            "Target 50, margin 38",
         ),
         (
-            "230 400" if FR else "230,400",
-            t("M2 training decisions", "décisions du M2"),
+            "230,400",
+            "decisions on M2",
             G,
-            t("Visual campaign", "Campagne visuelle"),
-            t("Ten-stage victory", "Victoire en dix niveaux"),
-            t("45 + 28 at first", "45 + 28 au départ"),
+            "Visual thresholds",
+            "Ten stages cleared",
+            "Target 45, margin 28",
         ),
     ]
 ):
@@ -1980,19 +1916,18 @@ for j, (label, sub, C, route, title, subr) in enumerate(
         (
             328,
             title,
-            t("First loop", "Premier tour")
-            if j
-            else t("Early milestone", "Premier jalon"),
+            ["Decision 2,944", "Two timed versions", "Visual switches"][j],
             142,
         ),
     ]:
         f.rect(x, y, w, 53, C[0], r=5)
         f.text(x + w / 2, y + 22, a, 11, C[2], True, maxw=w - 10)
-        f.text(x + w / 2, y + 39, b, 9.8, I, maxw=w - 10)
+        f.text(x + w / 2, y + 39, b, 9.8, ENCRE, maxw=w - 10)
     for x in (147, 311):
         f.arrow(x, y + 26, x + 14, y + 26, C[3])
 f.finish()
 
+# Figure 44 — one-cycle
 f = Fig("one-cycle", 199)
 f.panel(
     0.5,
@@ -2000,29 +1935,26 @@ f.panel(
     469,
     197,
     "A",
-    t(
-        "One pass through the visual controller",
-        "Une décision du joueur à repères visuels",
-    ),
+    "Excerpt from the control loop with visual switching",
     B,
 )
 rows = [
     (
-        "observe(game, previous)",
-        t("Build the 112 inputs", "Construire les 112 entrées"),
+        "inputs[:112] = observe(game, previous)",
+        "Read 112 state variables",
         B,
     ),
-    ("predict(actor, inputs)", t("Compute 15 logits", "Calculer les 15 logits"), P),
-    ("pad(pick(logits))", t("Pack the four choices", "Réunir les quatre choix"), P),
-    ("game.run(mask, 4, 1)", t("Simulate four frames", "Simuler quatre images"), O),
+    ("logits = predict(actor, inputs)", "Compute 15 logits", P),
+    ("mask = pad(pick(logits))", "Encode buttons in a bitmask", P),
+    ("game.run(mask, 4, 1)", "Simulate four frames", ORANGE),
     (
-        "crossed(screen(game), gate)",
-        t("Test the current 8 × 8 tile", "Tester la case active de 8 × 8"),
+        "passed = crossed(screen(game), gate)",
+        "Test the 8 × 8 tile",
         G,
     ),
     (
         "if passed: index += 1",
-        t("Advance only after the trigger", "Avancer si le seuil est franchi"),
+        "Switch if the test passes",
         G,
     ),
 ]
@@ -2031,6 +1963,6 @@ for j, (code, desc, C) in enumerate(rows):
     f.rect(10, y, 449, 23, WL, r=3)
     f.dot(23, y + 11.5, 7.5, C[3])
     f.text(23, y + 14.5, j + 1, 9.4, WL, True)
-    f.text(40, y + 15.5, code, 10.6, C[2], True, "l")
-    f.text(450, y + 15.5, desc, 10.4, S, False, "r")
+    f.text(40, y + 15.5, code, 10.3, C[2], True, "l", 229)
+    f.text(450, y + 15.5, desc, 10.2, S, False, "r", 177)
 f.finish()

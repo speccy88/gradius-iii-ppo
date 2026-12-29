@@ -4,7 +4,7 @@
 
 **Frédérick Blais** · Independent experimental report · SNES
 
-[**Read the illustrated paper**](https://speccy88.github.io/gradius-iii-ppo/Gradius-III-PPO.pdf) · [Download the LaTeX project](https://github.com/speccy88/gradius-iii-ppo/releases/download/v1.1.0/Gradius-III-PPO-source-EN.zip) · [Edit the figures](paper/BUILD.md)
+[**Read the revised English paper**](https://speccy88.github.io/gradius-iii-ppo/Gradius-III-PPO.pdf) · [Download the LaTeX project](https://github.com/speccy88/gradius-iii-ppo/releases/download/v1.2.0/Gradius-III-PPO-source-EN.zip) · [Edit the figures](paper/BUILD.md)
 
 The controller cleared all ten stages of the first loop from power-on, scoring **391,400 points without losing a life**. It earned six extra lives and reached the next loop with eight in reserve. Two frontends checked the same Snes9x core, including the raw frames and button stream.
 

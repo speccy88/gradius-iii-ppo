@@ -1,35 +1,54 @@
-# Learning to play Gradius III with PPO
+# Reinforcement Learning in Gradius III
 
-**Frédérick Blais · December 2026**  
-Independent illustrated technical report, English edition.
+**Frédérick Blais · Revised English edition · December 2026**
 
-[Annotated run](https://speccy88.github.io/gradius-iii-ppo/) · [Download the PDF](https://speccy88.github.io/gradius-iii-ppo/Gradius-III-PPO.pdf) · [Research archive](https://github.com/speccy88/gradius-iii-ppo/tree/main/research) · [Models](https://huggingface.co/charlie88agent/gradius-iii-ppo)
+[Read the report](https://speccy88.github.io/gradius-iii-ppo/Gradius-III-PPO.pdf) · [Annotated run](https://speccy88.github.io/gradius-iii-ppo/) · [Models](https://huggingface.co/charlie88agent/gradius-iii-ppo) · [Experimental protocol](https://github.com/speccy88/gradius-iii-ppo/blob/main/research/REPRODUCTION.md)
 
-## Edit the paper
+This project builds the 45-page report from local measurements, artwork and screenshots. No game, emulator, model weights or training run is required. The published report describes a fixed start. Recovery after a change in effective inputs remains unverified.
 
-`main.tex` is the complete manuscript. Open this directory as the project root. The 44 PDF figures in `figures/` are ready to include, so compiling the paper requires only Tectonic. The reference build used Tectonic 0.17.0. A first run may fetch its standard TeX bundle. The links over the game frames use XeTeX PDF annotations.
+## Compile with the supplied figures
+
+Install [Tectonic](https://tectonic-typesetting.github.io/) (tested with 0.17.0). From the directory containing `main.tex`, run
 
 ```sh
 tectonic --keep-logs --keep-intermediates main.tex
 ```
 
-The output is `main.pdf` with 45 pages. To regenerate the diagrams or make the compact release copy, use Python 3.12 and install the optional requirements.
+The output is `main.pdf`. Tectonic may fetch TeX packages on the first run. The clickable frame annotations use XeTeX specials. References are included in the manuscript.
+
+## Rebuild and verify the release
+
+The full build was tested with Python 3.12.13 on macOS.
 
 ```sh
-python3 -m pip install -r requirements.txt
-python3 figures.py
-tectonic --keep-logs --keep-intermediates main.tex
-python3 compact.py
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python build.py
 ```
 
-`compact.py` saves `report.pdf` and checks that every rendered page, text and link count match the original. It removes duplicated PDF resources without reducing image resolution. The two PDF files are build outputs and are omitted from the source archive.
+The script regenerates 44 figures, compiles the manuscript, checks the TeX log and runs numerical and document checks. It creates `report.pdf` by removing redundant objects. It compares text, metadata, bookmarks, annotations and every rendered page at 115 dpi with the uncompressed build. PDF internals can vary across platforms.
 
-## Check a measurement
+| File | Contents |
+| --- | --- |
+| `main.tex` | Text, equations, figure captions, bookmarks and clickable frame areas |
+| `figures.py`, `figures/` | ReportLab drawing code and vector figures |
+| `study.json`, `appendix.json`, `complements.json` | Experimental data, stage counts and supplementary measurements |
+| `camera.json`, `calibration.json` | Frame stack and button test |
+| `claims.csv` | 91 evidence records with paths relative to the controller repository |
+| `links.csv` | 108 distinct external destinations checked on December 29, 2026 |
+| `verify.py`, `compact.py` | Offline data, link and rendering checks |
+| `shots/` | 30 lossless emulator captures. Numeric names identify the decision just completed |
+| `assets/`, `fonts/` | 14 illustration and icon assets, Nunito fonts and license |
 
-- `claims.csv` lists each source, the reported unit, comparison and limits. Paths are relative to the [public research repository](https://github.com/speccy88/gradius-iii-ppo). The October report is a historical source. Its unpublished weights are unavailable.
-- `study.json`, `appendix.json`, `calibration.json` and `camera.json` contain the measurements used in the figures. The public [reproduction guide](https://github.com/speccy88/gradius-iii-ppo/blob/main/research/REPRODUCTION.md) explains how to recompute them.
-- `shots/` contains selected lossless frames from the local emulator. Numeric names count completed visual decisions from one. The prefix `after-` counts additional neutral frames after the final neural command. The three button images come from a separate test.
-- `assets/` holds original generated illustrations and the icon sheet. Neither was input to the agent. `fonts/` contains Nunito and its SIL Open Font License.
-- `language` selects the English labels for the figure generator. Machine-readable field names are shared across editions.
+The supplementary data retain the original experiment's field names. To regenerate them from the [study checkout](https://github.com/speccy88/gradius-iii-ppo/tree/ba8ac39731d03a88852d549a6e2539bde671c713), pass its root as the argument.
 
-Game imagery belongs to its respective rights holders. This archive contains no game dump, console state, soundtrack, trained weights or compiled emulator.
+```sh
+.venv/bin/python extract.py /path/to/gradius-iii-ppo
+.venv/bin/python verify.py report.pdf
+```
+
+## Checking the switch on page 22
+
+In `shots/13570.png` and `shots/13571.png`, the tile at (32, 128) spans 8 × 8 pixels. The verifier reconstructs RGB565 components and sums 2R + G + 2B over the tile. The two sums are 522 and 9,019. The prior maximum of 2,574 and the new value of 9,019 give a midpoint of 5,796.5. The test compares twice the sum with 11,593 using integers.
+
+Pages 40 and 44 describe separate procedures for replaying the game. The source archive excludes the ROM, emulator binaries, save states, model weights and audio. Rights to game images remain with their respective owners.

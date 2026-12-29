@@ -4,27 +4,37 @@
 \usepackage{mathptmx,courier}
 \usepackage[scaled=.92]{helvet}
 \usepackage{amsmath,booktabs,graphicx,tabularx,microtype}
+\usepackage[english]{babel}
 \usepackage{tcolorbox,enumitem,titlesec,caption,hyperref}
-\definecolor{link}{HTML}{0075E8}
+\definecolor{link}{HTML}{0066BD}
 \definecolor{ice}{HTML}{E4F5FC}
 \definecolor{ink}{HTML}{11335A}
 \definecolor{marine}{HTML}{135497}
 \definecolor{muted}{HTML}{3C5670}
 \definecolor{hair}{HTML}{C3D9E9}
 \definecolor{sea}{HTML}{006655}
-\hypersetup{colorlinks=true,allcolors=link,pdftitle={Learning to play Gradius III with PPO},pdfauthor={Frédérick Blais},pdfsubject={From the first screen to a ten-stage clear},pdflang={en},bookmarksopen=true}
+\hypersetup{colorlinks=true,allcolors=link,pdftitle={Reinforcement Learning in Gradius III},pdfauthor={Frédérick Blais},pdfsubject={Design and Evaluation of a PPO Controller for Super Nintendo},pdflang={en},bookmarksopen=true}
 \urlstyle{same}
 \graphicspath{{figures/}}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\parskip}{4.5pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{5pt plus 1pt minus 2pt}
+\setlength{\belowdisplayskip}{5pt plus 1pt minus 2pt}
+\hyphenpenalty=650
+\widowpenalty=10000
+\clubpenalty=10000
 \setlength{\emergencystretch}{1.5em}
 \setlist{nosep,leftmargin=1.25em}
+\DeclareRobustCommand{\duree}[2]{#1~min~#2~s}
 \newcommand{\unit}[3]{\phantomsection\pdfbookmark[1]{#3}{sec.\thepage}%
-{\sffamily\fontsize{9.2}{11}\selectfont\bfseries\color{marine}\MakeUppercase{#1}\par}\vspace{-2pt}%
-{\color{ink}\bfseries\fontsize{19}{21}\selectfont #2\par}\vspace{1pt}}
-\newcommand{\subhead}[1]{\par\vspace{2pt plus 3pt}\noindent{\color{marine}\bfseries\fontsize{13}{15}\selectfont #1}\par\nobreak\vspace{-2pt}}
+{\sffamily\fontsize{9.2}{11}\selectfont\bfseries\color{marine}\MakeUppercase{#1}\par}\vspace{-1pt}%
+{\color{ink}\bfseries\fontsize{18.5}{20.5}\selectfont #2\par}\vspace{1pt}}
+\newcommand{\subhead}[1]{\par\vspace{2pt plus 3pt}\noindent{\color{marine}\bfseries\fontsize{12.6}{14.4}\selectfont #1}\par\nobreak\vspace{-1pt}}
 \newcommand{\lineup}[1]{\par\begingroup\sffamily\small\color{ink}#1\par\endgroup}
-\captionsetup{font=footnotesize,labelfont=bf,labelsep=space,justification=justified,singlelinecheck=false,hypcap=false,skip=5pt}
+\DeclareCaptionFont{bleufig}{\color{marine}}
+\DeclareCaptionLabelFormat{rapport}{Figure~#2}
+\captionsetup{font=footnotesize,labelformat=rapport,labelfont={bf,bleufig},labelsep=period,justification=justified,singlelinecheck=false,hypcap=false,skip=6pt}
+% Click zones are in PDF points, allowing for scaling from 470 bp.
 \newcommand{\framezone}[4]{\rlap{\hspace*{#1bp}\special{pdf:ann width #2bp height #3bp depth 0bp << /Type /Annot /Subtype /Link /Border [0 0 0] /A << /S /URI /URI (https://speccy88.github.io/gradius-iii-ppo/?step=#4) >> >>}}}
 \newcommand{\activeframes}{}
 \newcommand{\drawfig}[2]{\par\vspace{3pt plus 7pt}\noindent
@@ -34,7 +44,7 @@
 \newcommand{\backing}[1]{\par\vspace{3pt plus 20pt}\vfill
 {\setlength{\parskip}{2pt}\color{hair}\hrule height .55pt\vspace{4pt}
 \noindent\footnotesize\color{ink}#1\par}\clearpage}
-\newcommand{\readpage}[2]{\hyperlink{jump#1}{#2}}
+\newcommand{\readpage}[2]{\mbox{\hyperlink{jump#1}{#2}}}
 \newcommand{\shortmath}[1]{\par\begingroup\centering\color{ink}#1\par\endgroup}
 \makeatletter
 \def\ps@report{\def\@oddhead{}\def\@evenhead{}%
@@ -43,509 +53,525 @@
 \pagestyle{report}
 \raggedbottom
 \begin{document}
-\hypertarget{jump1}{}\pdfbookmark[1]{Learning to play Gradius III with PPO}{start}
+\renewcommand{\figurename}{Figure}
+\renewcommand{\tablename}{Table}
+% Page 1
+\hypertarget{jump1}{}\pdfbookmark[1]{Reinforcement Learning in Gradius III}{start}
 \begin{tcolorbox}[colback=ice,colframe=ice,boxrule=0pt,arc=9pt,left=15pt,right=15pt,top=12pt,bottom=12pt,before skip=0pt,after skip=4pt]
 \begin{center}
-{\color{ink}\fontsize{21.5}{23}\selectfont\bfseries Learning to play Gradius III with PPO\par}
+{\color{ink}\fontsize{19.5}{22}\selectfont\bfseries Reinforcement Learning in Gradius~III\par}
 \vspace{1pt}
-{\color{marine}\fontsize{15}{17}\selectfont\bfseries From the first screen to a ten-stage clear\par}
+{\color{marine}\fontsize{14}{16}\selectfont\bfseries Design and Evaluation of a PPO Controller for Super Nintendo\par}
 \vspace{5pt}
 {\sffamily\bfseries\small Frédérick Blais\par}
-{\sffamily\footnotesize\color{muted}Independent technical report\enspace\textperiodcentered\enspace December 2026\par}
+{\sffamily\footnotesize\color{muted}Independent technical report\enspace\textperiodcentered\enspace Revised December 2026 edition\par}
 \end{center}
 \vspace{-3pt}
-\noindent\textbf{Abstract}\quad The original player scored 10,200 points before a time limit ended its first stage attempt. How can a player learn the whole game? Using Proximal Policy Optimization (PPO), we trained neural controllers in Snes9x without copying demonstrations, kept short passages that survived an extra test and used changes in the picture to switch controllers. From one fixed start the player cleared all ten stages of the first loop with 391,400 points and no deaths. It used object data from game memory. Six of 22 altered tests also succeeded, all with equivalent controls. Recovery from a changed route remains unproven.\par
-\vspace{2pt}\centering{\small\bfseries \href{https://speccy88.github.io/gradius-iii-ppo/}{Annotated film}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo}{Source code}\enspace\textperiodcentered\enspace \href{https://huggingface.co/charlie88agent/gradius-iii-ppo}{Models}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/stages.csv}{Data}\par}
+\noindent\textbf{Abstract}\quad In reinforcement learning, rewards provide feedback for adjusting action probabilities. In October, the initial model scored 10,200 points at the time limit, before reaching the first stage boss. Subsequent experiments used Proximal Policy Optimization (PPO) to train networks on short segments in the Snes9x emulator without demonstrations. Each retained segment passed an extended survival test. The hybrid controller reads objects from game memory and uses the screen image to switch networks. From a fixed start, it completed all ten stages of the first loop with 391,400 points and no lives lost. In six successful trials out of 22 perturbations, effective inputs remained equivalent. Recovery after a deviation remains unverified.\par
+\vspace{2pt}\centering{\small\bfseries \href{https://speccy88.github.io/gradius-iii-ppo/}{Annotated video}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo}{Source code}\enspace\textperiodcentered\enspace \href{https://huggingface.co/charlie88agent/gradius-iii-ppo}{Models}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/stages.csv}{Data}\par}
 \end{tcolorbox}
-\drawfig{flight-plan}{\textbf{One complete run.} A neural actor chooses the buttons. A visual test decides when to change actors. A single command can change what the next network sees. The painting is an artistic interpretation. Results come from Snes9x.}
-\backing{\textbf{Explore}\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?stage=1}{Start at stage one}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=13571}{Inspect a handoff}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/output/evidence/controle-reperes.json}{Verification}}
+\drawfig{flight-plan}{\textbf{Controller architecture and outcome of one run.} The active network, called the actor, computes a gamepad action from game data. After four frames, the program tests the brightness of a small region to determine whether to switch actors. The upper illustration was generated using artificial intelligence (AI) and plays no part in the calculation.}
+\backing{\textbf{Sources}\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?stage=1}{Stage 1}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=13571}{Actor switch}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/output/evidence/controle-reperes.json}{Verification}}
 
-% 2
-\hypertarget{jump2}{}\unit{The first experiments}{How to read a few seconds of play}{How to read a few seconds of play}
-Look just below the ship. Two round objects skim the ground, a projectile is crossing the tunnel and the ceiling is closing in. The choice is already difficult. Is it worth descending to improve the weapons?\par
-\renewcommand{\activeframes}{\framezone{0}{256}{225}{1170}}
-\drawfig{first-encounter}{\textbf{A real frame from the first stage.} The ship is on the far left. A thin blue beam stretches ahead. The annotations describe the command that ended on this image.}
+% Page 2
+\hypertarget{jump2}{}\unit{Experimental protocol}{Actions, observations and completion criteria}{Actions, observations and completion criteria}
+The \textbf{controller} is the program that determines which gamepad buttons to press. Each computation of a button combination counts as one \textbf{decision}. At decision 1,170 in stage 1, the combination was Up, B and Y. Snes9x, an emulator that simulates the console in software, applied this input for four frames. The image below shows the last of these frames.\par
+\renewcommand{\activeframes}{\framezone{0}{256.35}{225.35}{1170}}
+\drawfig{first-encounter}{\textbf{Game state after decision 1,170.} The coordinates $(16,112)$ come from game memory. They locate the ship near the left edge of the tunnel and may differ from the coordinates of an individual pixel on screen. The button labels come from the recorded input sequence.}
 \renewcommand{\activeframes}{}
-\subhead{What counts as a win?}
-The experiment follows the regular sequence of ten stages on the Super Nintendo version. A clear requires reaching the ending and credits, then verifying that the game opens the next loop. A high score, a change of scenery or a single boss disappearing would each be insufficient evidence.\par
-\subhead{Three ways to read this report}
-\textbf{Follow the player.} Start with the \readpage{24}{field guide on page 24}. Each stage has a painting, two real frames and two links to the film. The letters A and B identify scenes, while the control labels below each scene name buttons.\par
-\textbf{Follow a calculation.} Trace the \readpage{4}{original image stack} through a convolution. Then see how the \readpage{14}{released actor} turns measurements into a command and how \readpage{22}{one flash} transfers control.\par
-\textbf{Check the claim.} The \readpage{35}{victory audit}, \readpage{36}{stress tests} and \readpage{37}{hardware study} distinguish what repeated from what remains uncertain.\par
-\backing{\textbf{Explore}\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=1170}{See the frame}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?view=highlights}{71-second film}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/docs/media/trace.json}{Button trace}}
+\subhead{Definition of a completed run}
+A \textbf{loop} comprises the ten regular stages of the Super Nintendo version. Verification requires observing the ending sequence, the credits and the return to playable conditions in the next loop. The score can remain constant during the final actions, so it cannot establish completion on its own.\par
+\subhead{Observations and measurements}
+An \textbf{observation} consists of the data available to the controller before each decision. The original model receives a \readpage{4}{sequence of images}. The \readpage{14}{final actor} uses inputs that include object positions. The \readpage{22}{brightness test} takes place after the action.\par
+The \readpage{24}{stage analysis} identifies frames A and B in the recording. The \readpage{35}{run verification} tests repeatability from the same start. The \readpage{36}{perturbation trials} measure sensitivity to changes in input, and the \readpage{37}{throughput measurements} give the number of decisions processed per second.\par
+\backing{\textbf{Sources}\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=1170}{Video frame}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?view=highlights}{71-second film}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/docs/media/trace.json}{Button trace}}
 
-% 3
-\hypertarget{jump3}{}\unit{The first experiments}{Which button spends a capsule?}{Which button spends a capsule?}
-The power meter is a row of choices. Destroying a formation can release a capsule. Collecting it advances the highlight. Spend the first capsule and the ship gets faster. Wait for a second one and the missile option becomes available. Mere collection can change the next minute of play without adding a single point now.\par
-\drawfig{button-test}{\textbf{Same ship, two branches.} Start with the second slot highlighted. Eight frames after pressing Y, the yellow slot remains visible. Pressing A empties it. The weapon field changes from 0 to 11, a code for the equipped state.}
-\subhead{One controlled change}
-For this diagnostic, the emulator holds up-left with B and Y for 40 frames, left with B and Y for 60 more, then B and Y alone for 1,036 frames. It saves the console once, tries Y, restores that exact instant and tries A. Both branches finish at 1,000 points. The game score alone misses the difference.\par
-\subhead{Correction to the first account}
-The October report assigned activation to Y. The supplied code explains why the names were misleading. One output still carries a historical missile label even though it drives A. In the tested configuration \textbf{B fires, Y launches missiles and A equips the selected upgrade}. This brief scripted experiment measures the interface. Its inputs never teach PPO how to fly.\par
-\backing{\textbf{Explore}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/calibration.py}{Button experiment}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/calibration.json}{Readings}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/tests/test_core.py}{Interface tests}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/supplied/gradius-rl/gradius_gym.py}{Early environment}}
+% Page 3
+\hypertarget{jump3}{}\unit{Experimental protocol}{Gamepad button calibration}{Gamepad button calibration}
+Collecting a capsule advances the cursor on the power meter at the bottom of the screen. In the configuration studied here, the first slot corresponds to speed and the second to missiles. Activating a slot changes the equipment and can leave the score unchanged.\par
+\drawfig{button-test}{\textbf{Effect of holding a button for eight frames from a common state.} With Y, the cursor stays at position 2 and the weapon code remains zero. With A, the cursor returns to 0 and the code changes to 11, the value associated with equipped missiles. Both trials end at 1,000 points.}
+\subhead{Controlled comparison}
+To reach the test state, the program holds B and Y for 1,136 frames. It adds Up-Left for the first 40 frames and Left for the next 60. The final 1,036 frames have no directional input. The program saves the console state, applies Y alone, restores that state and applies A alone.\par
+\subhead{Mapping network outputs to game functions}
+The October report attributed activation to Y. A historical output name also associated A with missiles. In the verified configuration, \textbf{B fires the main weapon, Y fires missiles and A activates the selected slot}. The experiment isolates the effects of A and Y on the meter. The identification of firing functions comes from the interface code and button layout.\par
+The calibration sequence is excluded from training. It distinguishes a change of selection, visible on the meter, from a change in equipment, measured in memory.\par
+\backing{\textbf{Sources}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/calibration.py}{Button experiment}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/calibration.json}{Readings}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/tests/test_core.py}{Interface tests}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/supplied/gradius-rl/gradius_gym.py}{Early environment}}
 
-% 4
-\hypertarget{jump4}{}\unit{The first experiments}{What the first network saw}{What the first network saw}
-Imagine taking four close photographs of a moving projectile. A single picture shows where it is. The sequence can reveal its direction. That was the intuition behind the first player's observation, the data given to a network before it acts.\par
-\drawfig{camera}{\textbf{Actual input to the historical environment.} The upper image ends the button fixture. Below it are the four measured planes from the same test. Counts compare pixels to the previous plane. No phase-seven weights were required.}
-\subhead{How the stack was built}
-The Python interface retrieved the red, green and blue channels after \textbf{every console frame}. Pillow combined them into one grayscale intensity. Bilinear resizing mixed nearby samples to create a square of 84 $\times$ 84 values. A queue kept its four newest squares. One command lasted four frames, so all four pictures changed before the next decision.\par
-\subhead{The price of a small input}
-Each brightness is an integer from 0 to 255. Dividing by 255 puts the 28,224 numbers between zero and one. A small object eight pixels across now spans roughly three columns. A faint shot can merge into the background. Later variants also tried a close view of the left side or the power meter. Those extra channels were separate experiments.\par
-\backing{\textbf{Explore}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/camera.py}{Camera test}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/camera.json}{Input matrices}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/supplied/gradius-rl/gradius_gym.py}{Early environment}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/supplied/gradius-rl/train_ppo.py}{Convolutional policy}}
+% Page 4
+\hypertarget{jump4}{}\unit{Initial image-based model}{Frame acquisition and motion representation}{Frame acquisition and motion representation}
+A single frame locates a projectile. Comparing two successive positions gives an estimate of its displacement. The initial model receives four consecutive frames. Each array of pixel intensities forms one input \textbf{channel}.\par
+\drawfig{camera}{\textbf{Observation at the end of calibration.} The four arrays below correspond to the last four frames of the sequence on page 3. Counts indicate how many pixels changed intensity since the preceding frame. This measurement requires no access to the October network weights.}
+\subhead{Preprocessing and temporal order}
+For each frame, the Python interface reads the red, green and blue (RGB) components. The Pillow library converts them to grayscale. \textbf{Bilinear resizing} combines nearby values according to their distance to reduce the image from $256\times224$ to $84\times84$ pixels. The interface keeps the four most recent arrays. Since each action spans four frames, all four arrays change between successive decisions.\par
+\subhead{Observation resolution}
+Each intensity is an integer from 0 to 255. Dividing the $4\times84\times84=28{,}224$ values by 255 maps them into $[0,1]$. An eight-pixel object spans $8\times84/256=2.625$ columns in the reduced image. Mixing neighboring intensities can reduce the contrast of a small projectile. Some variants added a separate channel with a magnified view of the left edge or the power meter.\par
+\backing{\textbf{Sources}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/camera.py}{Camera test}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/camera.json}{Input matrices}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/supplied/gradius-rl/gradius_gym.py}{Early environment}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/supplied/gradius-rl/train_ppo.py}{Convolutional policy}}
 
-% 5
-\hypertarget{jump5}{}\unit{The first experiments}{How a convolution finds a pattern}{How a convolution finds a pattern}
-A filter is a small block of learned weights. It slides across the picture, multiplying each local value by its weight and adding the products. Using the same weights everywhere lets a pattern trigger a response near either edge of the screen.\par
-\drawfig{cnn}{\textbf{Shapes of the four-channel network.} Each convolution produces a stack of feature maps. Each label gives the number of maps, height and width. The policy and the value estimate both use the same 512 outputs.}
-\subhead{Why 84 becomes 20}
-The first filter spans an 8 $\times$ 8 square through all four images. Its 256 weights can respond to a pattern that changes over time. It advances four columns at a time. This distance is the \textbf{stride}. Without padding, its left edge can begin at columns 0, 4, 8 and so on through 76. That makes 20 positions across and 20 down.\par
-\subhead{From pixels to choices}
-Thirty-two filters produce 32 different maps. The next layer mixes all 32 maps through 4 $\times$ 4 windows. The third mixes 64 through 3 $\times$ 3 windows. Each layer applies a rectified linear unit, \textbf{ReLU}, which keeps positive responses and zeroes negative ones. Flattening rearranges 64 $\times$ 7 $\times$ 7 responses into 3,136 inputs. A dense layer connects each of those to 512 units, followed by another ReLU.\par
-\subhead{Where most of the weights went}
-Each dense unit has 3,136 incoming weights and a bias. With 512 units, that single layer accounts for about 95\% of the 1.69 million trainable values in the original four-channel model. Sliding the same filter across many locations saves a great deal of storage.\par
-\backing{\textbf{Explore}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/supplied/gradius-rl/train_ppo.py}{Convolutional policy}\enspace\textperiodcentered\enspace \href{https://arxiv.org/abs/1312.5602}{Earlier work on games and pixels}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/camera.py}{Camera test}}
+% Page 5
+\hypertarget{jump5}{}\unit{Initial image-based model}{Convolutional network architecture}{Convolutional network architecture}
+A \textbf{filter} contains adjustable coefficients called weights. A \textbf{convolution} uses the same filter at each position of a sliding window. At each position, it sums the products of intensities and weights and adds an adjustable constant, the bias. The resulting array of responses is a feature map.\par
+\drawfig{cnn}{\textbf{Dimensions of intermediate representations.} The three dimensions give channel count, height and width. The policy, which specifies action probabilities, and the estimate of future value share the 512 outputs of the dense layer.}
+\subhead{Feature map dimensions}
+The first window spans $8\times8$ pixels per channel. Each filter therefore contains $4\times8\times8=256$ weights. Intensities from the same object at several times can contribute to a single response. The \textbf{stride} is the four-pixel distance between adjacent window positions. Without padding, valid positions range from 0 to 76 in steps of 4. This gives $(84-8)/4+1=20$ positions per axis. Each of the 32 filters produces a $20\times20$ map.\par
+The second layer combines 32 maps using $4\times4$ windows at stride 2. The third combines 64 maps using $3\times3$ windows at stride 1. Both produce 64 maps. After each convolution, the rectified linear unit $\mathrm{ReLU}(x)=\max(0,x)$ sets negative responses to zero.\par
+\subhead{Parameter count in the dense layer}
+Flattening arranges $64\times7\times7=3{,}136$ responses in a vector. Each dense unit receives all inputs and applies ReLU to their weighted sum plus a bias. This layer has $512\times(3{,}136+1)=1{,}606{,}144$ parameters, about 95\% of the model's 1,692,336 parameters. Sharing filters across positions limits the number of convolution weights.\par
+\backing{\textbf{Sources}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/supplied/gradius-rl/train_ppo.py}{Convolutional policy}\enspace\textperiodcentered\enspace \href{https://arxiv.org/abs/1312.5602}{Earlier work on games and pixels}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/camera.py}{Camera test}}
 
-% 6
-\hypertarget{jump6}{}\unit{The first experiments}{Try one filter by hand}{Try one filter by hand}
-Consider a toy picture with three rows. Each starts dark and ends bright. Our small filter subtracts the left column from the right and ignores the middle. A large positive answer suggests a particular orientation of a bright edge.\par
-\drawfig{one-filter}{\textbf{A worked example with one channel and zero bias.} The products in the right column give 3 + 3 + 3. Swapping the bright and dark sides reverses the sign. These toy coefficients explain the operation.}
-\subhead{What makes a filter learn?}
-A real filter also has a \textbf{bias}, an adjustable constant added to the sum. In the full network many such sums affect the probability of moving. When training finds that certain choices beat the expected return, backpropagation traces how each weight influenced the training objective. A small adjustment can then make useful combinations of responses more likely.\par
-\subhead{Seeing a larger region}
-The first response depends on eight columns. A second-layer window sees four of these responses spaced four columns apart. The visible span is 8 + 3 $\times$ 4 = 20 columns. The third sees three responses spaced eight columns apart. It therefore covers 20 + 2 $\times$ 8 = 36 columns of the reduced image.\par
-This span is the \textbf{receptive field}. It describes what could influence one unit. Without the historical weights, we cannot tell which filter, if any, became a projectile detector.\par
-\textbf{Try it.} Set every input value to three. The left column now cancels the right. The response falls to zero even though the entire patch is bright. This filter detects a change in brightness.\par
-\backing{\textbf{Explore}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/supplied/gradius-rl/train_ppo.py}{Convolutional policy}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/supplied/gradius-rl/gradius_gym.py}{Early environment}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/claims.csv}{Evidence table}}
+% Page 6
+\hypertarget{jump6}{}\unit{Initial image-based model}{Filter response and receptive field}{Filter response and receptive field}
+This example uses one channel and a $3\times3$ filter. In each row, the weights $-1$, 0 and 1 subtract the intensity on the left from the intensity on the right. The result measures a horizontal intensity change.\par
+\drawfig{one-filter}{\textbf{Elementwise multiplication and summation with zero bias.} The symbol $\odot$ denotes multiplication of entries in corresponding positions. Each row contributes $0\times(-1)+1\times0+3\times1=3$. The three rows sum to 9. Swapping the outer columns gives $-9$, which becomes 0 after rectification. The values are illustrative.}
+\subhead{Effect of intensity and adjustment of weights}
+If every entry equals 3, each row sums to $-3+0+3=0$. For this filter, even a high uniform intensity produces zero response. In a trained network, filter responses influence action probabilities. \textbf{Backpropagation} computes the derivative of the training objective with respect to each parameter. A derivative describes how a small change in that parameter affects the objective with all others held constant. Together these derivatives form the \textbf{gradient}, which the optimizer uses to adjust weights and biases.\par
+\subhead{Extent of the input region}
+The \textbf{receptive field} of a unit is the input region that can affect its response. In the network on page 5, a first-layer unit depends on eight columns. The second layer combines four responses spaced four columns apart, covering $8+3\times4=20$ columns. The third combines three responses spaced eight columns apart, covering $20+2\times8=36$ columns.\par
+The receptive field thus spans $36\times36$ pixels on the reduced image. Without the historical weights, we cannot establish whether any particular filter responded to projectiles.\par
+\backing{\textbf{Sources}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/supplied/gradius-rl/train_ppo.py}{Convolutional policy}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/supplied/gradius-rl/gradius_gym.py}{Early environment}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/claims.csv}{Evidence table}}
 
-% 7
-\hypertarget{jump7}{}\unit{The first experiments}{Why stage one remained unfinished}{Why stage one remained unfinished}
-In October, the idle ship lasted 814 decisions and earned nothing. Blind button presses averaged 480 points. After 30,000 training decisions the first learned policy scored 1,500 in 925 decisions. Doubling that early budget left the next score slightly lower.\par
-\drawfig{october}{\textbf{Selected phases from the October report.} Only the random baseline is a mean. Phase 6 is approximate. A score records game points. Rewards can include extra signals for training.}
-\subhead{The agent learned part of the task}
-Rewarding capsule collection brought the player to about 8,300 points. It could reach an item yet fail to use it. After interface corrections and more training, phase 7 collected eight capsules and recorded two activations. It lost two lives but was still playing when evaluation ended.\par
-\subhead{A ceiling on the experiment}
-The test allowed 1,500 decisions of four frames each, about 100 seconds. This is \textbf{truncation}. The test stopped an active game. Longer trials reported deaths around decisions 1,200 to 1,600. A stationary firing position could bring points even when it set up a later crash. The historical record establishes neither a first-stage clear nor a single cause of failure.\par
-\backing{\textbf{Explore}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/supplied/gradius-rl/phase7_corrected_eval.json}{Phase 7 scores}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/derive.py}{Analysis}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/claims.csv}{Historical sources}}
+% Page 7
+\hypertarget{jump7}{}\unit{October evaluations}{Limitations of the first-stage evaluation}{Limitations of the first-stage evaluation}
+With no input, the game lasted 814 decisions and yielded zero points. Random actions produced a mean score of 480 across an unspecified number of trials. After 30,000 training decisions, the first network scored 1,500 points in 925 evaluation decisions. After 60,000 training decisions, the reported score was 1,400.\par
+\drawfig{october}{\textbf{Reported scores for selected October phases.} Only the random-action bar represents a mean. The phase 6 value is approximate. The displayed game score and the sum of training rewards measure different quantities.}
+\subhead{Collecting capsules and activating upgrades}
+Capsules confer no points, so a reward derived solely from score gives no immediate signal when the ship collects one. Phases 5 and 6 also rewarded collection and reached 8,200 and approximately 8,300 points, respectively. Phase 7 included two interface corrections and 30,000 additional training decisions. The two reported activations equipped missiles and double shot. The game was still in progress at the time limit.\par
+\subhead{Effect of the evaluation limit}
+In phase 7, evaluation ended after $1{,}500\times4=6{,}000$ frames, about 100 seconds. This externally imposed stop is called \textbf{truncation}. Reports of longer trials describe fatal collisions between decisions 1,200 and 1,600. Sustained firing from a fixed position could raise the score before a collision. The available records establish neither completion of stage 1 nor a single cause of failure.\par
+\backing{\textbf{Sources}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/supplied/gradius-rl/phase7_corrected_eval.json}{Phase 7 scores}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/derive.py}{Analysis}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/claims.csv}{Historical sources}}
 
-% 8
-\hypertarget{jump8}{}\unit{The first experiments}{A score of 10,200 became 201}{A score of 10,200 became 201}
-A game can display the right score while its learning program reads the wrong one. The original report describes a failure near 10,000 points. To see how it could change behaviour, reconstruct the score one pair of digits at a time.\par
-\drawfig{decimal}{\textbf{Reconstruction of the reported error.} Each pair occupies one byte. The actual historical bytes were unavailable. The bottom row assumes that the previous value was read correctly as 9,900 and that reward is the change divided by 100.}
-\subhead{Two separate conventions}
-In binary-coded decimal, or \textbf{BCD}, four bits encode one decimal digit. For example, a stored pair with digits 1 and 2 means twelve. There is also a question of order. The first of three bytes holds the two least significant digits. The current reader multiplies the next pair by 100 and the last by 10,000.\par
-\subhead{Why it matters to an agent}
-A rise from 9,900 to 10,200 should pay three units. Reading 201 instead would charge nearly 97. A useful action might then seem disastrous. Checking two small scores would miss this boundary case. The button confusion on page 3 introduced a second way to reward the wrong event.\par
-The reported five-draw mean rose from 6,380 to 9,340 after corrections and continued training. Several things changed together. The evidence cannot divide this gain between code fixes and learning.\par
-\textbf{A useful regression test.} Read the display and the three bytes just below and above a change in digit count. This catches a class of failures that examples at 5,100 and 5,300 points once missed.\par
-\backing{\textbf{Explore}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/game.py}{Python driver}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/supplied/gradius-rl/gradius_gym.py}{Early environment}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/supplied/gradius-rl/phase7_corrected_eval.json}{Phase 7 scores}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/claims.csv}{Evidence table}}
+% Page 8
+\hypertarget{jump8}{}\unit{October evaluations}{Potential effect of byte order on score decoding}{Potential effect of byte order on score decoding}
+The training reward depends partly on the score read from memory. The October report describes a discrepancy with the display from 10,000 points onward. Code comments give bytes 00, 02 and 01 for a score of 10,200. No memory snapshot from that trial is available for independent verification.\par
+\drawfig{decimal}{\textbf{Reconstruction from the recorded byte values.} Pairs appear in order of increasing memory address. Both reward calculations assume that the initial score of 9,900 was decoded correctly.}
+\subhead{Digit encoding and byte significance}
+A bit is either 0 or 1. A byte contains eight bits. In \textbf{binary-coded decimal} (BCD), each group of four bits represents one decimal digit. The groups \texttt{0001} and \texttt{0010} encode the digits 1 and 2 in twelve. The first score byte holds the tens and units. The correct reading gives $0+2\times100+1\times10{,}000=10{,}200$. Reversing the weights of the outer bytes gives $1+2\times100+0\times10{,}000=201$.\par
+\subhead{Effect on the score component of reward}
+The program divides the score change by 100. With the same final display, byte order therefore changes the contribution to reward.\par
+\shortmath{$\displaystyle R_{\text{correct}}=\frac{10{,}200-9{,}900}{100}=3\qquad R_{\text{reversed}}=\frac{201-9{,}900}{100}=-96.99.$}
+At 5,100 and 5,300 points, the outer bytes were both zero. Swapping them had no effect. A check at 9,900 followed by 10,200 would reveal the reversal.\par
+The reported five-game mean rose from 6,380 to 9,340 after correcting the decoder and button mapping and continuing training. The design cannot isolate the contribution of each change.\par
+\backing{\textbf{Sources}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/game.py}{Python driver}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/supplied/gradius-rl/gradius_gym.py}{Early environment}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/supplied/gradius-rl/phase7_corrected_eval.json}{Phase 7 scores}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/claims.csv}{Evidence table}}
 
-% 9
-\hypertarget{jump9}{}\unit{The first experiments}{Why 17 variations fell short}{Why 17 variations fell short}
-A \textbf{deterministic} player always chooses the most likely option in each output group. A \textbf{stochastic} player draws from those probabilities. The October project ranked checkpoints by adding one deterministic score to the mean of five sampled scores. For phase 7 that gave 10,200 + 9,340 = 19,540.\par
-\drawfig{seventeen-attempts}{\textbf{Eight of the 17 follow-ups and their reference.} This index combines six evaluations. The asterisk marks a reconstructed value, 180 below the reference. No single game earned the combined index.}
-\subhead{A small change can flip a button}
-Imagine that a button probability rises from 49\% to 51\%. The deterministic choice flips. In trial 15 the report gives a mean near 21\% for the output labelled Y, yet the press was the top choice only 0.4\% of the time. That label is ambiguous historically. An actual upgrade also requires a lit meter.\par
-\subhead{Preserving the opening}
-After further PPO in phase 8, activations fell from two to zero and the score to 5,900. Averaging the weights of two networks came closest to the reference. An ensemble combined predictions instead. Anchored practice penalized drifting from an earlier policy. A better local move could still damage the route used to get there. The first divergent command was never located.\par
-In the chart, \textbf{KL} means Kullback--Leibler divergence. It measures the change between two probability distributions. An anchor penalizes departure from a reference. A limit can stop further updates when the measured change becomes too large.\par
-\backing{\textbf{Explore}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/supplied/gradius-rl/phase7_corrected_eval.json}{Phase 7 scores}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/supplied/gradius-rl/train_ppo.py}{Convolutional policy}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/claims.csv}{Evidence table}}
+% Page 9
+\hypertarget{jump9}{}\unit{October evaluations}{Comparison of initial network variants}{Comparison of initial network variants}
+In \textbf{deterministic evaluation}, the program selects the most probable option in each output group. In \textbf{stochastic evaluation}, it samples according to the probabilities. The historical selection index adds the deterministic score to the mean of five stochastic games. The five phase 7 scores range from 7,200 to 10,500 and total 46,700. The index is $10{,}200+46{,}700/5=19{,}540$. All five samples use the same weights.\par
+\drawfig{seventeen-attempts}{\textbf{Selection index for phase 7 and eight of the 17 subsequent trials.} The index combines six evaluations. Averaging the weights of models 7 and 34 gives the closest result to the reference. The asterisk marks a reconstruction by subtraction, $19{,}540-180=19{,}360$.}
+\subhead{Button probability and observed frequency}
+For a binary output, increasing the press probability from 49\% to 51\% reverses the deterministic choice. In trial 15, the output labeled Y in the report had a mean press probability of 21\%. Pressing was more probable than releasing in only 0.4\% of decisions. The historical label remains ambiguous (page 3). Activation also requires a selected meter slot.\par
+\subhead{Effects of policy changes}
+After further PPO training in phase 8, activations fell from two to zero and the score fell to 5,900. Some variants average weights, while others combine predictions. \textbf{Kullback--Leibler divergence} (KL) measures the discrepancy between two probability distributions. Anchoring penalizes divergence from a reference policy, while a KL limit can stop updates. The records do not identify the first decision at which the actions diverged.\par
+\backing{\textbf{Sources}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/supplied/gradius-rl/phase7_corrected_eval.json}{Phase 7 scores}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/supplied/gradius-rl/train_ppo.py}{Convolutional policy}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/claims.csv}{Evidence table}}
 
-% 10
-\hypertarget{jump10}{}\unit{The first experiments}{Did the winner learn by imitation?}{Did the winner learn by imitation?}
-The project tried imitation in October. For the winning run, the learning signal came from the consequences of actions the agent tried itself. The distinction matters because both methods can begin with a network that already knows something.\par
-\drawfig{two-lessons}{\textbf{How to tell the objectives apart.} In imitation, a reference action is the target. In PPO, the learner samples an action and estimates how its consequences compare with expectations.}
-\subhead{The problem with 94\% agreement}
-Trial 30 copied sampled play and reached an index of 16,780. Trial 31 reproduced about 94\% of the reference player's movement choices. That figure covers one output group. Missing a single dodge can put the copy in a position absent from the examples. Agreement on recorded situations says little about the next situation it creates for itself.\par
-\subhead{What carried over}
-Two recurrent pilots that could carry information forward stopped after 183,808 decisions combined. Both scored zero deterministically. This was under 4\% of the planned budget, too early to judge the architecture. The historical phase-seven weights were absent. The new project trained a separate PPO family. It reused earlier PPO weights, rules for rewards and saved practice states. It supplied no human target commands or imitation loss to the winner.\par
-\textbf{A useful distinction.} Loading the weights of an earlier PPO actor gives the learner a starting policy. Training it to match a recorded list of actions would give it a teacher. These two procedures use different targets.\par
-\backing{\textbf{Explore}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/ppo.py}{PPO update}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/campaign.py}{Training loop}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/output/evidence/provenance-reperes.json}{Training history}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/claims.csv}{Evidence table}}
+% Page 10
+\hypertarget{jump10}{}\unit{October evaluations}{Imitation, reinforcement and weight reuse}{Imitation, reinforcement and weight reuse}
+\textbf{Imitation learning} adjusts network parameters to reproduce an example action. In \textbf{reinforcement learning}, the program applies an action from the current policy and uses the resulting reward to update that policy. The objective is to increase the expected sum of rewards.\par
+\drawfig{two-lessons}{\textbf{Source of the training signal.} In the upper diagram, measuring the prediction error requires a reference action paired with the observation. In the lower diagram, the emulator provides the next state from which the program computes a reward.}
+\subhead{Interpretation of directional agreement}
+Trial 30 used stochastic games as demonstrations and achieved a selection index of 16,780. In trial 31, approximately 94\% of movement directions matched the reference model. The measure covers direction alone. A single difference can alter the trajectory and lead to states absent from the demonstrations.\par
+\subhead{Origin of the final controller parameters}
+Two recurrent networks, which retain information between decisions, accumulated $100{,}352+83{,}456=183{,}808$ decisions. Both deterministic scores were zero. The runs used less than 4\% of the planned budget, limiting the conclusions that can be drawn.\par
+The archive lacked phase 7 weights, so the December experiments began with a new family of PPO networks. To train on short sections of the game, the program reuses PPO parameters and saved emulator states. Reward rules guide exploration. The final controller updates use no human actions or error relative to a demonstration.\par
+\backing{\textbf{Sources}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/ppo.py}{PPO update}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/campaign.py}{Training loop}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/output/evidence/provenance-reperes.json}{Training history}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/claims.csv}{Evidence table}}
 
-% 11
-\hypertarget{jump11}{}\unit{Inside the emulator}{How Python runs a Super Nintendo}{How Python runs a Super Nintendo}
-The desktop Snes9x window can stay closed. The experiment compiles the emulator as a library, called a \textbf{core}. A small program around it, the \textbf{frontend}, supplies the cartridge data, controller input and a place to send the picture. Libretro defines the functions connecting the two.\par
-\drawfig{snes9x-loop}{\textbf{Two boundaries.} Python makes decisions. C++ calls the emulator. The opening menu uses fixed button presses, then a read-only target signal starts the neural player.}
-\subhead{Calling code in both directions}
-Python uses \texttt{ctypes} to load the core and the C++ bridge. The bridge registers a \textbf{callback}, a function the emulator can invoke when it needs a button state. A second callback receives the pixel address, width, height and spacing between rows. A third negotiates the color format. Audio callbacks discard the samples.\par
-\subhead{One call advances one frame}
-The bridge initializes the console, loads a verified game image and requests 128 KiB of working memory. Python exposes that array as read-only. Each \texttt{retro\_run()} advances the simulated machine by one frame, including enemy logic, collisions and scrolling. Training can omit the display and run faster than a television. Each worker process owns its own console so two simultaneous attempts cannot silently share a ship.\par
-\subhead{Why run copies in parallel?}
-If one console turns upward and another turns downward from the same position, they create different futures. Pooling their observations and rewards gives one learning update several ways to approach a hazard.\par
-\backing{\textbf{Explore}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/bridge.cpp}{C++ interface}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/game.py}{Python driver}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/workers.py}{Workers}\enspace\textperiodcentered\enspace \href{https://docs.libretro.com/development/cores/developing-cores/}{Libretro callbacks}}
+% Page 11
+\hypertarget{jump11}{}\unit{Simulation interface}{Running Snes9x from Python}{Running Snes9x from Python}
+The program runs Snes9x as a compiled library called an \textbf{emulation core}. A C++ module connects Python to the core. The Libretro interface defines functions through which the host supplies cartridge data and gamepad inputs and receives frames. The simulation runs without a graphical window.\par
+\drawfig{snes9x-loop}{\textbf{Data exchange between Python, C++ and Snes9x.} During play, four simulation calls correspond to one actor decision. A programmed startup sequence navigates the menus. Detection of the first target ahead of the ship in game memory triggers the first action calculation.}
+\subhead{Data exchange with the core}
+Python's \texttt{ctypes} library loads functions from the C++ module and Snes9x. The module registers \textbf{callbacks}, functions the core invokes whenever it needs or produces data. The input callback supplies button states. The video callback receives the pixel address, image dimensions and row spacing in memory. Another callback verifies the color format. The module discards audio samples.\par
+\subhead{Advancing the simulation}
+The module loads a verified copy of the game. Python has read-only access through this interface to 128 kibibytes of working memory ($128\times1{,}024$ bytes). Each call to \texttt{retro\_run()} simulates one frame, including movement and collisions. Without synchronization to a display, the simulation can exceed the console's frame rate.\par
+\subhead{Parallel collection}
+Each process has its own Snes9x instance. Starting from the same state, two instances can apply different directions. Observations and rewards from both trajectories can then contribute to the same update.\par
+\backing{\textbf{Sources}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/bridge.cpp}{C++ interface}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/game.py}{Python driver}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/workers.py}{Workers}\enspace\textperiodcentered\enspace \href{https://docs.libretro.com/development/cores/developing-cores/}{Libretro callbacks}}
 
-% 12
-\hypertarget{jump12}{}\unit{Inside the emulator}{How a button reaches the game}{How a button reaches the game}
-At the first decision the ship moves up and left while firing. Four switches can travel in a single integer. Each switch owns one binary position, or \textbf{bit}. With B, Y, up and left held, their values add to 1 + 2 + 16 + 64 = 83. The emulator can request that whole mask or query one bit at a time.\par
-\drawfig{four-frames}{\textbf{A real command and a pixel format.} All four frames run. For an ordinary visual handoff only the last picture is needed. The full audit records every picture. RGB565 stores one pixel in sixteen bits.}
-\subhead{What the controller can choose}
-Eight directions and neutral give nine choices. B, Y and A each offer two choices. That makes 9 $\times$ 2 $\times$ 2 $\times$ 2 = 72 combinations. The interface accepts the full pad. The deployed network uses this gameplay subset. Start and menu confirmation are scripted. Holding four frames at about 60 console frames per second gives roughly 15 decisions per second.\par
-\subhead{Reading the right pixels}
-In a game picture of 256 $\times$ 224 pixels, one useful row occupies 512 bytes. The distance in memory to the next row is called the \textbf{pitch}. It can include extra space. The bridge copies 512 bytes and then advances by the pitch. Reading the whole image as one uninterrupted row could shift the measured tile. The visual test uses the original two-byte pixels before movie compression.\par
-\textbf{A check on speed shortcuts.} A 600-frame test compared simulation alone, rendering the final frame of each call and rendering every frame. All three ended with the same working memory and 500 points. This check covers that short sequence.\par
-\backing{\textbf{Explore}\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=1}{See the frame}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/bridge.cpp}{C++ interface}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/game.py}{Python driver}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/actor.py}{Action selection}}
+% Page 12
+\hypertarget{jump12}{}\unit{Simulation interface}{Encoding actions and reading the video buffer}{Encoding actions and reading the video buffer}
+A \textbf{bitmask} represents active buttons using bit positions in an integer. At decision 1, B, Y, Up and Left contribute $1+2+16+64=83$. The input callback returns either the full mask or the individual bit requested by the core.\par
+\drawfig{four-frames}{\textbf{Applying mask 83 and encoding a pixel.} All four calls advance the console. The program reads the last frame to test for an actor switch. Full verification records all four. RGB565 allocates 5 bits to red, 6 to green and 5 to blue.}
+\subhead{Action space}
+The interface accepts every gamepad button. During play, the actor combines eight directions or neutral with two states for each of B, Y and A. This gives $9\times2^3=72$ actions. At approximately 60 frames per second, holding each action for four frames yields about 15 decisions per second.\par
+\subhead{Address of a pixel row}
+The \textbf{video buffer} is the area of memory holding the image. Each row of 256 pixels contains $256\times2=512$ useful bytes. The row pitch $p$ separates the starts of consecutive rows and may include padding. Given base address $a$, the module reads 512 bytes at address $a+i\,p$ for each row $i$ from 0 through 223. It reads the data before any video compression.\par
+\subhead{Checking rendering modes}
+Over a 600-frame sequence, simulation without rendering, rendering the last frame of each block and rendering every frame produced identical final memory and a score of 500. The check applies only to this sequence.\par
+\backing{\textbf{Sources}\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=1}{Video frame}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/bridge.cpp}{C++ interface}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/game.py}{Python driver}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/actor.py}{Action selection}}
 
-% 13
-\hypertarget{jump13}{}\unit{Inside the emulator}{What the winning actor could observe}{What the winning actor could observe}
-Finding the ship in a small, noisy picture is itself a learning problem. The new experiment separated that problem from steering. A C++ function reads current game memory and builds a list of 112 numbers. It provides precise positions and velocities that a person would have to estimate.\par
-\drawfig{observation}{\textbf{A structured observation.} Sixteen values describe position, equipment and status. Eight describe the previous controls and proximity to edges. Five object records and two directional maps fill the remaining 88 positions. The dots illustrate the map format.}
-\subhead{Which objects make the list?}
-The reader scans active entries inside a screen-sized coordinate range. It tracks the closest capsule, a forward target, the nearest threat, the nearest projectile and a forward target close to the firing line. The same object can fill several roles. An empty record contains zeros.\par
-\subhead{Distance changes urgency}
-A target 56 units ahead gives 56 / 112 = 0.5 at one scale. At the close scale 56 / 20 exceeds one, so it is clipped to one. This second view is sensitive to small nearby movements. Two maps separately summarize projectiles and other threats in eight directions and three distance bands.\par
-The reader does not test occlusion or trace solid walls. This \textbf{privileged observation} can include details difficult to see and still miss a corridor that is obvious to a human.\par
-The six stored controls are up, down, left, right, A and B. Although Y can fire missiles, its previous value is absent. The other two context values measure proximity to the screen edges.\par
-\backing{\textbf{Explore}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/bridge.cpp}{C++ interface}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/neural-examples.json}{Measured activations}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/tests/test_core.py}{Feature checks}}
+% Page 13
+\hypertarget{jump13}{}\unit{Simulation interface}{Construction of the observation vector}{Construction of the observation vector}
+The C++ module builds 112 variables from game memory and the previous action. This \textbf{privileged observation} includes velocities that would otherwise require estimation from successive images. The function ignores occlusion by scenery and provides no wall contours.\par
+\drawfig{observation}{\textbf{Allocation of the 112 inputs.} Sixteen variables describe the ship and eight describe context. Five object groups and two hazard maps occupy $5\times8+2\times24=88$ inputs. Red dots illustrate a hypothetical distribution. Radii represent distance bins on a nonlinear scale.}
+\subhead{Variables describing each object}
+Among active objects on screen, the module selects the nearest capsule, hazard and projectile. It selects two forward targets by different criteria, one favoring alignment with the firing axis. An object can appear in several groups. An empty group contains eight zeros.\par
+Each group has a presence flag, two position offsets at two scales, two velocity components and a proximity measure $1/(1+d/40)$, where $d$ is distance to the ship. A horizontal offset of 56 units gives $56/112=0.5$ at the first scale. At the short-range scale, the quotient $56/20$ is capped at 1. This scale emphasizes small offsets.\par
+\subhead{Hazard distribution by direction and distance range}
+One map covers projectiles and the other covers remaining hazards. Each crosses eight $45^\circ$ sectors with three distance ranges. In each cell, the maximum of $1/(1+d/96)$ corresponds to the nearest object. Empty cells contain zero.\par
+The eight context inputs encode proximity to the edges and the previous state of six buttons (Up, Down, Left, Right, A and B). They exclude Y.\par
+\backing{\textbf{Sources}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/bridge.cpp}{C++ interface}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/neural-examples.json}{Measured activations}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/tests/test_core.py}{Feature checks}}
 
-% 14
-\hypertarget{jump14}{}\unit{Inside the emulator}{Inside one of the 1,050 actors}{Inside one of the 1,050 actors}
-An \textbf{actor} is the network that chooses a command. Its two hidden layers each contain 64 units. Each unit sums weighted inputs, adds a bias and applies the hyperbolic tangent, or \textbf{tanh}, to keep the result between $-$1 and 1. Every unit reads the entire preceding layer.\par
-\drawfig{actor}{\textbf{Four probability distributions from the frozen model.} Movement cells follow the directions of the pad. Each button is evaluated separately. The highest probability in each group produces up-left with B and Y.}
-\subhead{Follow the first neuron}
-The first horizontal coordinate is 128. Centering and scaling it gives (128 $-$ 112) / 100 = 0.16. Across all 112 inputs the first unit's weighted sum is 0.579. Its bias is about $-$0.016. Applying tanh to 0.563 gives 0.510. Repeating this calculation through both layers yields 15 final scores, the \textbf{logits}.\par
-\subhead{Turning scores into buttons}
-A softmax converts each group of logits into probabilities by exponentiating and dividing by the group sum. Taking the maximum of each group sends mask 83. Four frames later the coordinates have changed from (128, 128) to (125, 125).\par
-Including biases, one exported actor has \textbf{12,367 learned numbers}. Only one actor is evaluated at a time. A separate critic used during training is absent from the flight file.\par
-\backing{\textbf{Explore}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/neural-examples.json}{Measured activations}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/actor.py}{Action selection}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/reperes.py}{Visual controller}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=1}{See the frame}}
+% Page 14
+\hypertarget{jump14}{}\unit{Control networks}{Action computation by the actor network}{Action computation by the actor network}
+Two \textbf{hidden layers} of 64 units transform the game variables between input and output. Each unit combines all outputs of the preceding layer with learned weights, adds a bias and applies the hyperbolic tangent ($\tanh$). This nonlinear function bounds responses between $-1$ and 1. The output layer produces 15 raw scores called \textbf{logits}.\par
+\drawfig{actor}{\textbf{Distributions at the first decision.} The first group covers eight directions and neutral. The other three give release and press probabilities for B, Y and A. The figure shows only the press probabilities for these buttons.}
+\subhead{Activation of the first unit}
+The initial horizontal coordinate $x=128$ gives a centered and scaled input of $(128-112)/100=0.16$. Across all 112 inputs, the unit's weighted sum is approximately $0.579$ and its bias is $-0.016$. Its response is therefore $\tanh(0.563)\simeq0.510$.\par
+\subhead{Deterministic action selection}
+For the figure, the \emph{softmax} function converts logits $z_i$ within each group to probabilities $p_i=\exp(z_i)/\sum_j\exp(z_j)$. This transformation preserves rank, so deterministic evaluation compares logits directly. Up-Left has the highest probability (86.7\%). The action combines this direction with B and Y pressed and A released. Mask 83 moves the ship from $(128,128)$ to $(125,125)$ in four frames.\par
+An exported actor contains $(112+1)\times64+(64+1)\times64+(64+1)\times15=12{,}367$ parameters including biases. Only one actor runs at each decision. The export excludes the value estimation network.\par
+\backing{\textbf{Sources}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/neural-examples.json}{Measured activations}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/actor.py}{Action selection}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/reperes.py}{Visual controller}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=1}{Video frame}}
 
-% 15
-\hypertarget{jump15}{}\unit{Learning by trial and error}{How a dodge gets credit later}{How a dodge gets credit later}
-Suppose a dodge earns no points but keeps the way open to a capsule. The \textbf{return} is the sum of present and future rewards, with less weight on the distant future. A separate network, the \textbf{critic}, estimates that return from the current observation. It has two 64-unit tanh layers and one numerical output.\par
-\drawfig{advantage}{\textbf{A numerical lesson, using the visual training settings.} The critic predicts 2, then 3, then zero at the terminal state. The two rewards are 1 and 4. Values below are calculated for this example.}
-\subhead{Estimate the surprise}
-Let $V$ be the prediction and $r$ the reward received. Compare the new information with the previous forecast. For an ordinary step the difference is $\delta=r+\gamma V_{\mathrm{next}}-V$. The discount $\gamma$ is 0.997. The first surprise is $1+0.997\times3-2=1.991$. The last is $4-3=1$ because nothing follows.\par
-\subhead{Carry some credit backward}
-\textbf{Generalized advantage estimation} (GAE) carries the last surprise back with an extra weight $\lambda=0.965$. The first advantage is $1.991+0.997\times0.965\times1$, about 2.953. Positive means the outcome beat the critic's expectation. The critic learns toward its old estimate plus this advantage, about 4.953.\par
-The calculation stops at the exercise boundary. For policy updates the program centers and scales advantages across valid observations so their relative sizes guide the adjustment.\par
-If the ship had crashed on the last step, the worse final surprise could also lower the advantage of the earlier move. This is how a later event can teach an earlier decision.\par
-\backing{\textbf{Explore}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/ppo.py}{PPO update}\enspace\textperiodcentered\enspace \href{https://arxiv.org/abs/1506.02438}{Original GAE paper}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/campaign.py}{Training loop}}
+% Page 15
+\hypertarget{jump15}{}\unit{Reinforcement learning}{Value and advantage estimation}{Value and advantage estimation}
+An evasive action may enable later collection without scoring immediately. The \textbf{return} sums current and future rewards, giving less weight to more distant rewards. A separate network, the \textbf{critic}, estimates expected return $V$ from the observation. Its two 64-unit hyperbolic tangent layers feed a single output. The \textbf{advantage} compares expected return after a particular action with that of the policy in the same state.\par
+\drawfig{advantage}{\textbf{Illustrative two-decision episode.} An episode is the sequence of decisions from the start to the end of an exercise. Here the rewards are 1 and 4, and successive value estimates are 2, 3 and 0. The discount and weighting coefficients come from training with visual switches.}
+\subhead{Temporal difference error}
+For reward $r_t$, the difference between the revised return estimate and the initial prediction is $\delta_t=r_t+\gamma V_{t+1}-V_t$. The discount factor $\gamma=0.997$ weights future value. At the first step, $\delta_1=1+0.997\times3-2=1.991$. Future value is zero at termination, so the last error is $\delta_2=4-3=1$.\par
+\subhead{Weighting successive errors}
+\textbf{Generalized advantage estimation} (GAE) combines errors backward through the episode. The parameter $\lambda=0.965$ controls the influence of later errors. At the last decision, $A_2=\delta_2$. The first decision gives\par
+\shortmath{$A_1=\delta_1+\gamma\lambda A_2=1.991+0.997\times0.965\times1\simeq2.953.$}
+The estimated advantage of the first action is positive. The critic target is $V_1+A_1\simeq4.953$. A smaller final reward would also reduce $A_1$. For actor updates, the program centers valid advantages and divides them by their standard deviation plus a small constant.\par
+\backing{\textbf{Sources}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/ppo.py}{PPO update}\enspace\textperiodcentered\enspace \href{https://arxiv.org/abs/1506.02438}{Original GAE paper}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/campaign.py}{Training loop}}
 
-% 16
-\hypertarget{jump16}{}\unit{Learning by trial and error}{How PPO changes the policy}{How PPO changes the policy}
-A \textbf{policy} is a rule for choosing actions. Proximal Policy Optimization, or PPO, adjusts that rule using attempts made by the current player. It asks how much more or less probable the very same command has become on the same observation.\par
-\drawfig{ppo}{\textbf{Clipping is directional.} With positive advantage, the incentive to increase probability stops growing above a ratio of 1.2. With negative advantage, the incentive to decrease it flattens below 0.8. These are objective values for a toy example.}
-\subhead{A change from 20\% to 30\%}
-The ratio $q$ is $0.30/0.20=1.5$. With advantage $A=1$, the clipped term is 1.2. PPO keeps the smaller of the ordinary and clipped objectives.\par
-\shortmath{$\displaystyle \min\{q A,\ \operatorname{clip}(q,0.8,1.2)\,A\}$}\par
-Clipping bounds the incentive in a favorable direction. The final probability can still move outside the interval because many decisions share weights.\par
-\subhead{What happened in the code}
-The program sums four log probabilities for a command. It shuffles samples into batches of at most 512 and makes up to six passes. Separate Adam optimizers update actor and critic. An entropy bonus encourages variety. If the estimated Kullback--Leibler divergence exceeds 0.055, actor updates stop for this batch of experience. This check measures average change, so a single button can still flip.\par
-Adam adapts the size of each weight change using past gradients. Entropy measures how spread out the choices are. It falls when one answer becomes nearly certain.\par
-\backing{\textbf{Explore}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/ppo.py}{PPO update}\enspace\textperiodcentered\enspace \href{https://arxiv.org/abs/1707.06347}{Original PPO paper}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/campaign.py}{Training loop}}
+% Page 16
+\hypertarget{jump16}{}\unit{Reinforcement learning}{Policy updates with PPO}{Policy updates with PPO}
+PPO compares two probabilities for the same observation and action. Let $q$ denote the probability under the policy being updated divided by the probability recorded during collection. \textbf{Clipping} limits the effect of a favorable change on the objective.\par
+\drawfig{ppo}{\textbf{Policy objective for two hypothetical advantages.} For $A=1$, the contribution is constant when $q\geq1.2$. For $A=-1$, it is constant when $q\leq0.8$. The thresholds apply to the probability ratio.}
+\subhead{Contribution of an action}
+The clipped ratio $C(q)=\max\{0.8,\min(q,1.2)\}$ stays between $0.8$ and $1.2$. For advantage $A$, the contribution to maximize is the smaller of the products computed with the two ratios.\par
+\shortmath{$\displaystyle L(q,A)=\min\{q A,\ C(q)\,A\}.$}
+If probability rises from 20\% to 30\%, $q=0.30/0.20=1.5$. For $A=1$, the contribution is limited to $1.2$. For $A=-1$, the smaller of $-1.5$ and $-1.2$ is $-1.5$. Other observations affect the same weights, so the ratio after an update can lie outside these bounds.\par
+\subhead{Gradient computation and stopping rule}
+Action probability is the product of the probabilities of the four choices. The program sums their logarithms to compute the ratio. It shuffles observations and processes batches of up to 512 over at most six passes.\par
+Two Adam optimizers use past gradients to adapt the size of actor and critic updates. \textbf{Entropy} measures the spread of probabilities. Including it encourages action diversity. If estimated KL divergence exceeds $0.055$, actor updates stop for this collection.\par
+\backing{\textbf{Sources}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/ppo.py}{PPO update}\enspace\textperiodcentered\enspace \href{https://arxiv.org/abs/1707.06347}{Original PPO paper}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/campaign.py}{Training loop}}
 
-% 17
-\hypertarget{jump17}{}\unit{Learning by trial and error}{What exactly earned a reward?}{What exactly earned a reward?}
-The game awards points. The experiment adds a separate training reward to make rare successes easier to discover. This is \textbf{reward shaping}. The choices below express the designer's preferences and help explain why the player shoots so often.\par
-\drawfig{reward}{\textbf{Example under the focus and survival settings.} Assume no other event or penalty and ignore the change in potential. A score increment of 300 plus a capsule gives 1.756 training units. The lower row shows separate rules.}
-\subhead{Building the signal}
-Positive score gains count in hundreds, capped at 15 units per decision. Advancing the meter adds four in the focused setting. Spending it pays different amounts depending on the weapon and current equipment. The code can reward verified damage to the first boss. Position near a screen edge can cost a small amount.\par
-For a surviving step, the precision setting scales this subtotal by 0.20 and adds 0.35. Death replaces it with $-6$. Reaching the end alive adds three. A change in \textbf{potential}, $2(\Phi_{\mathrm{next}}-\Phi_{\mathrm{now}})$, rewards approaching a capsule or aligning with a target. Terminal potential is zero.\par
-\subhead{The human choices}
-Selected exercises also scored visible clearance from walls. Some starts favored shooting and conserving upgrades through output biases. A route constraint rejected a particular optional detour in practice. These are meaningful aids. The agent still had to discover which directions to choose by trying them in the game.\par
-\backing{\textbf{Explore}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/campaign.py}{Training loop}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/rollout.py}{Potential function}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/terrain.py}{Wall clearance}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/ppo.py}{PPO update}}
+% Page 17
+\hypertarget{jump17}{}\unit{Reinforcement learning}{Training reward calculation}{Training reward calculation}
+\textbf{Reward shaping} adds intermediate signals to guide learning. In this experiment, two actions yielding the same score can produce different rewards if, for example, one advances the power meter.\par
+\drawfig{reward}{\textbf{Illustrative decision without a collision.} A 300-point gain and a meter advance give a subtotal of $3+4+0.03=7.03$. With no edge penalty, the survival adjustment yields $1.756$ before further changes. The terms in the bottom row depend on exercise conditions.}
+\subhead{Score and event contributions}
+The score increase divided by 100 is bounded between 0 and 15 per decision. In the hybrid campaign, advancing the meter adds 4 and each decision without failure adds $0.03$. The activation bonus depends on the slot and current equipment. The program can also reward a decrease in the first boss's health and penalize proximity to the edges.\par
+\subhead{Survival and state potential}
+Precision mode favors survival by multiplying the subtotal by $0.20$ and adding $0.35$. Failure replaces this value with $-6$. Surviving to the end of an exercise adds 3. The \textbf{potential} $\Phi$ measures proximity to a capsule and alignment with a target. The program adds $2(\Phi_{\text{after}}-\Phi_{\text{before}})$ to the reward. At the end of the exercise, potential is set to zero.\par
+\subhead{Protocol choices}
+In selected sessions, a penalty based on wall colors has a coefficient of $0.29$. Initial biases favor firing and limit early activations. Entering an optional passage counts as failure under the protocol. These rules influence the trajectories explored without supplying a sequence of directions to reproduce.\par
+\backing{\textbf{Sources}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/campaign.py}{Training loop}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/rollout.py}{Potential function}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/terrain.py}{Wall clearance}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/ppo.py}{PPO update}}
 
-% 18
-\hypertarget{jump18}{}\unit{Learning by trial and error}{What helped the new general player?}{What helped the new general player?}
-The first new player used one network throughout an episode. Its 112 structured measurements were joined by 16 time signals, eight pairs of sines and cosines. The player could learn both where objects were and when a wave might arrive. We compared saved versions of this policy, called \textbf{checkpoints}.\par
-\drawfig{general}{\textbf{Two evaluation sets.} A compares saved policies in millions of training decisions. B tests the 4.03 million version over 25 sampled games per condition. Object masking removes 88 inputs. Clock masking removes 16.}
-\subhead{A better score could still include a death}
-At 4.03 million decisions, the deterministic player earned 15,000 points and lost a life at decision 1,190. The strongest five-draw mean belonged to an earlier version. Continuing to five million decisions gave only 7,400 in the final training evaluation. The saved intermediate player mattered.\par
-\subhead{A test that removes information}
-An \textbf{ablation} changes one component to see how much performance depends on it. Without object information the sampled mean fell from 11,788 to 2,104, about 82\%. Removing time reduced it to 11,276, about 4\% lower. Each test played new trajectories with the weights fixed. It measures dependence after training. A player trained from scratch on different inputs could learn another solution.\par
-\backing{\textbf{Explore}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/train.py}{General training}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/ablation.py}{Ablations}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/output/evidence/ablation-4032000.json}{25-game groups}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/derive.py}{Analysis}}
+% Page 18
+\hypertarget{jump18}{}\unit{Reinforcement learning}{Input dependence of the general model}{Input dependence of the general model}
+The first December model used one actor throughout the game. In addition to 112 state variables, it received 16 time signals, eight sine and cosine pairs encoding elapsed time. Network snapshots saved at successive points during training are called \textbf{checkpoints}.\par
+\drawfig{general}{\textbf{General model scores.} A. Four checkpoints evaluated with a limit of 1,500 decisions per game. B. For the model trained on 4.03 million decisions, means cover 25 games per condition. M denotes one million decisions.}
+\subhead{Variation across checkpoints}
+At 4.03 million decisions, the deterministic score reached 15,000 despite a life lost at decision 1,190. The highest five-game mean, 11,900, came from the 1.44 million checkpoint. At five million decisions, the last training evaluation yielded 7,400. These intermediate measurements support comparing multiple checkpoints.\par
+\subhead{Masking inputs with fixed weights}
+An \textbf{ablation} disables a component to measure its effect. Setting the 88 object and map variables to zero reduces the mean from 11,788 to 2,104 points. The relative decrease is $(11{,}788-2{,}104)/11{,}788\simeq82.2\%$. Masking only the 16 time signals gives a mean of 11,276, a decrease of 4.3\%.\par
+These differences quantify dependence in an already trained model. They do not predict the outcome of training from scratch with only the remaining inputs.\par
+\backing{\textbf{Sources}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/train.py}{General training}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/ablation.py}{Ablations}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/output/evidence/ablation-4032000.json}{25-game groups}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/derive.py}{Analysis}}
 
-% 19
-\hypertarget{jump19}{}\unit{Learning by trial and error}{How the player finally left stage one}{How the player finally left stage one}
-Training an entire game from the beginning wastes most attempts on familiar scenery. In the new \textbf{curriculum}, a player earns the right to practise from the state it actually reached. The previous actors stay frozen. This keeps a promising new maneuver from changing a successful opening.\par
-\drawfig{guard}{\textbf{A later visual training exercise shows the principle.} The intended passage lasts about three seconds. The extra 28 choices check whether the exit position is viable. The first stage-one prototype used timed segments.}
-\subhead{Practise the next difficult seconds}
-The emulator can serialize a console, meaning it saves enough state to resume exactly. Workers try different actions from this shared start. PPO learns from the resulting rewards. After an update, the program tests the most likely choices with no sampling. A collision during the extra stretch rejects an apparently good exit.\par
-Among survivors the trainer ranks the sum of the main rewards plus half the extension rewards. It saves the earlier exit and its last button state. If progress stalls, it can reopen earlier decisions.\par
-\subhead{The first convincing milestone}
-The early specialist chain entered stage two at decision 2,944 with 17,100 points. It reached 25,100 after 4,116 decisions without dying. That transition supplied the progress evidence missing from the original 1,500-decision window.\par
-\backing{\textbf{Explore}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/output/evidence/niveau-1.json}{First clear}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/campaign.py}{Training loop}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/tests/test_core.py}{Boundary tests}\enspace\textperiodcentered\enspace \href{https://arxiv.org/abs/1901.10995}{Related work on revisiting states}}
+% Page 19
+\hypertarget{jump19}{}\unit{Segment training}{Segment validation in stage 1}{Segment validation in stage 1}
+A \textbf{segment} is a sequence of decisions assigned to one actor. To train the next segment, the program saves the state actually reached at the end of the preceding segment. Earlier actor parameters remain fixed. This reduces the number of simulations needed to return to the area under study.\par
+\drawfig{guard}{\textbf{Validation exercise for visual switching.} The 45 decisions of the segment span about three seconds. An additional 28 decisions provide a test margin. The earlier prototype used fixed-duration switches.}
+\subhead{Simulation from a shared state}
+\textbf{Serialization} converts console state into data that the emulator can restore. Several processes start from this state and sample actions. PPO uses the resulting trajectory rewards. After each update, deterministic evaluation tests survival over the segment and the margin.\par
+Each evaluated version of the actor is a candidate. A collision in the margin disqualifies it. Eligible candidates are ranked by the sum of segment rewards plus half the rewards in the margin. After fitting the threshold (page 21), the program retains the state and last action at the segment boundary. If progress stops, training can resume from an earlier state.\par
+\subhead{First observed entry into stage 2}
+With the first sequence of specialized actors, the game entered stage 2 at decision 2,944 with 17,100 points. At decision 4,116 the score reached 25,100 with no lives lost. The observed transition thus occurred well beyond the October evaluation limit of 1,500 decisions.\par
+\backing{\textbf{Sources}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/output/evidence/niveau-1.json}{First stage clear}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/campaign.py}{Training loop}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/tests/test_core.py}{Boundary tests}\enspace\textperiodcentered\enspace \href{https://arxiv.org/abs/1901.10995}{Related work on revisiting states}}
 
-% 20
-\hypertarget{jump20}{}\unit{From one stage to ten}{Two timed wins and a rounding error}{Two timed wins and a rounding error}
-In the first complete controllers, each actor played a given number of decisions before the next actor took over. The two routes shared the first 24,321 decisions. Beyond that point they trained different endings. Each finished the ten stages with seven spare lives.\par
-\drawfig{three-routes}{\textbf{A. Frozen playthroughs from the default start. B. A real tie in target ranking.} The visual run in the third row belongs to the next experiment. The two timed routes share a long prefix.}
-\subhead{One command differed at decision 29,990}
-The main timed policy initially failed on a second CPU. The first 29,989 commands matched. The consoles still held the same state, yet the two frontends chose different forward targets. The ranking rule adds horizontal distance to 0.65 times the absolute vertical gap. Two objects shown above tied in exact arithmetic.\par
-A processor can round a product before adding it or combine the operations and round once. Near an exact tie, a tiny change can reverse the ranking. The first death followed at decision 30,438.\par
-\subhead{A portable selection rule}
-The corrected code calls \texttt{std::fma} to multiply and add with one rounding, then retains the first entry on ties. Replays of the main timed controller matched. This finding concerns that controller and the two recorded builds. It also shows why comparing a final score alone can hide the original cause.\par
-\backing{\textbf{Explore}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/output/evidence/portabilite.json}{First difference}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/output/evidence/campagne.json}{Timed run}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/output/evidence/variante-athena.json}{Branch}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/bridge.cpp}{C++ interface}}
+% Page 20
+\hypertarget{jump20}{}\unit{Numerical reproducibility}{Effect of numerical rounding on target selection}{Effect of numerical rounding on target selection}
+The first two controllers to complete the loop switched actors after fixed numbers of decisions. The timed versions share their first 679 actors, covering 24,321 decisions, before using different parameters. Both finish with seven lives in reserve.\par
+\drawfig{three-routes}{\textbf{Trajectories and a numerical tie.} A. Results for three fixed-parameter controllers from the same start. The last row corresponds to the experiment on page 21. B. Position offsets of two targets just before the first cross-processor divergence of the primary timed version.}
+\subhead{Origin of the first divergence}
+The portability test compares the primary timed controller on Mac and PC processors. The first 29,989 actions match. Before decision 29,990, game memory is identical, but target selection differs between builds. The program minimizes $\Delta x+0.65\,|\Delta y|$, where $\Delta x$ is forward distance and $\Delta y$ is vertical offset. The pairs $(79,6)$ and $(27,86)$ both give $82.9$ in exact arithmetic.\par
+Single-precision numbers occupy 32 bits. In a reconstruction, rounding the product before addition gives approximately $82.900002$ for the first target and $82.899994$ for the second. The difference suffices to select the second target on the PC. The first life lost on that machine occurs at decision 30,438, exactly 448 decisions after divergence.\par
+\subhead{Arithmetic rule and tie handling}
+The function \texttt{std::fma} combines multiplication and addition with one final rounding. The two results then match. In a tie, the program retains the first target encountered. The corrected runs agreed for this controller and the two tested builds.\par
+\backing{\textbf{Sources}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/output/evidence/portabilite.json}{First difference}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/output/evidence/campagne.json}{Timed run}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/output/evidence/variante-athena.json}{Branch}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/bridge.cpp}{C++ interface}}
 
-% 21
-\hypertarget{jump21}{}\unit{From one stage to ten}{How the screen chooses the next actor}{How the screen chooses the next actor}
-Could a visible change replace a countdown? The new player still needs an ordered set of specialists. It removes elapsed time from the actor inputs and replaces each fixed duration with a brightness test learned from the successful passage.\par
-\drawfig{cue-rule}{\textbf{Fit broadly and measure narrowly.} During fitting, every candidate picture contributes 896 measurements. During play, only the current actor's selected tile is tested. There is no clock fallback for a missing trigger.}
-\subhead{Find a change that came late}
-Split the screen into 32 columns and 28 rows. For each 8 $\times$ 8 tile, add the light of its 64 pixels. For every tile remember its brightest and darkest readings since the actor began. A new picture is a candidate if one tile goes outside its previous range. Pick the strongest new high or low and place the threshold halfway across that gap.\par
-\subhead{Why the timing still matters}
-The fitting code prefers high contrast near the intended end. It caps the contrast bonus at one and subtracts 0.26 per decision away from the target. At play time a switch is one-way. There is no search for a previously visited scene.\par
-In the recorded run \textbf{1,033 of 1,050} switches met the requested duration exactly. The other 17 differed by one or two decisions. These fitted cues can recognize a particular flash without understanding what caused it.\par
-\backing{\textbf{Explore}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/landmarks.py}{Visual tests}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/reperes.py}{Visual controller}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/output/evidence/provenance-reperes.json}{Training history}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/study.json}{Measurements}}
+% Page 21
+\hypertarget{jump21}{}\unit{Actor switches}{Fitting a brightness threshold to an image region}{Fitting a brightness threshold to an image region}
+The visual-switching version removes time inputs from the actor and retains a fixed actor order. For each validated segment, the program uses the recorded frames to identify a region, a direction of change and a brightness threshold.\par
+\drawfig{cue-rule}{\textbf{Fitting and applying the test.} Fitting compares 896 regions. Evaluation measures only the active actor's region. If the threshold is crossed in the specified direction, the actor index increases by one. Otherwise the index remains unchanged regardless of elapsed time.}
+\subhead{Contrast measurement}
+The $256\times224$ frame contains 32 columns and 28 rows of $8\times8$ tiles. At each decision, the program sums the intensities of all 64 pixels in each tile. It compares the result with the smallest and largest sums previously observed for that tile since the segment began.\par
+If the sum falls outside this interval, the contrast $g$ is its distance from the boundary crossed. The program selects the largest positive gap among all tiles, considering increases and decreases. The threshold is the midpoint between the previous extreme and the new sum.\par
+\subhead{Selection of the transition time}
+For each candidate decision $t$, the selection score combines contrast $g$ and deviation from target duration $t_0$ as $\min(1,g/256)-0.26\,|t-t_0|$. Contrast contributes at most 1. Each decision away from the target subtracts $0.26$. The program retains the highest score among the decisions examined.\par
+Of 1,050 retained segments, 1,033 have the target duration. The other 17 differ by one or two decisions. The actors use 576 distinct tiles in total. The test detects local change without identifying its cause.\par
+\backing{\textbf{Sources}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/landmarks.py}{Visual tests}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/reperes.py}{Visual controller}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/output/evidence/provenance-reperes.json}{Training history}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/study.json}{Measurements}}
 
-% 22
-\hypertarget{jump22}{}\unit{From one stage to ten}{The flash that changed the pilot}{The flash that changed the pilot}
-Stop the film as the ship approaches two stone faces. A blue burst fills the left side. Focus on the green outline in the first two pictures. The signal comes from this tiny part of the explosion, far smaller than the scene a person would describe.\par
-\renewcommand{\activeframes}{\rlap{\raisebox{83bp}[0pt][0pt]{\framezone{0}{152}{156}{13570}\framezone{159}{152}{156}{13571}\framezone{318}{152}{156}{13572}}}}
-\drawfig{flash}{\textbf{Three consecutive decisions in stage four.} The outline marks one 8 $\times$ 8 tile in the first two images. The central image triggers the handoff. Brightness percentages use the largest possible RGB565 sum under the project's rule.}
+% Page 22
+\hypertarget{jump22}{}\unit{Actor switches}{Switching actors with a brightness threshold}{Switching actors with a brightness threshold}
+In stage 4, actor 319 remains active through decision 13,571. Its $8\times8$ tile starts 32 pixels from the left edge and 128 pixels from the top of the image.\par
+\renewcommand{\activeframes}{\rlap{\raisebox{83bp}[0pt][0pt]{\framezone{0}{152.4}{160.4}{13570}\framezone{159}{152.4}{160.4}{13571}\framezone{318}{152.4}{160.4}{13572}}}}
+\drawfig{flash}{\textbf{Successive actions and frames in stage 4.} The green outline marks actor 319's tile in the first two frames. Percentages express the sum relative to its theoretical maximum. The middle frame is the last one produced under this actor's control.}
 \renewcommand{\activeframes}{}
-\subhead{A threshold you can verify}
-The tile starts at horizontal pixel 32 and vertical pixel 128, counting from zero. A pixel contributes $2R+G+2B$ in native channel units. The maximum sum is $64(62+63+62)=11{,}968$. The largest earlier reading was 2,574. The burst reached 9,019. Their midpoint, 5,796.5, sets a strict upward test. The code doubles both sides to avoid fractions.\par
-\subhead{What changed four frames later?}
-Actor 319 chose neutral movement with B and Y. Its highest direction probability was only 17.6\%. The flash switched to actor 320. The rightward command led with 39.6\%. The ship moved from horizontal position 16 to 22 while the score stayed at 141,100. The pixel test chose a network. That network chose the movement.\par
-\backing{\textbf{Explore}\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=13570}{Before}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=13571}{Flash}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=13572}{Next action}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/neural-examples.json}{Measured activations}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/landmarks.py}{Visual tests}}
+\subhead{Brightness calculation and threshold comparison}
+For each RGB565 pixel, the program computes $2R+G+2B$. Red $R$ and blue $B$ range from 0 to 31, and green $G$ from 0 to 63. Over 64 pixels the sum $S$ is bounded by $64(62+63+62)=11{,}968$. The maximum of the first 44 sums is 2,574. During fitting, the next measurement, 9,019, gives a threshold of $(2{,}574+9{,}019)/2=5{,}796.5$.\par
+In evaluation, $S$ rises from 522 to 9,019. To use integer arithmetic, the upward test compares $2S$ with twice the threshold. Since $2\times9{,}019=18{,}038>11{,}593$, the program activates actor 320.\par
+\subhead{Action selected by actor 320}
+At decision 13,571, neutral was the most probable direction (17.6\%). At decision 13,572, actor 320 receives the new observation. Right has the largest directional logit (39.6\% probability). The press probabilities for B, Y and A are 96.8\%, 76.0\% and 0.7\%, respectively. Mask $128+1+2=131$ therefore combines Right, B and Y. Over four frames the horizontal coordinate increases from 16 to 22 while the score stays at 141,100.\par
+\backing{\textbf{Sources}\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=13570}{Before}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=13571}{Threshold crossing}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=13572}{Next action}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/neural-examples.json}{Measured activations}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/landmarks.py}{Visual tests}}
 
-% 23
-\hypertarget{jump23}{}\unit{From one stage to ten}{How many attempts did the win take?}{How many attempts did the win take?}
-A practice \textbf{attempt} starts at a saved position and can contain many rounds of PPO. If no policy qualifies, the trainer retries. If the approach itself looks unworkable, it can backtrack, removing several passages and teaching the player to arrive differently.\par
-\drawfig{practice}{\textbf{The hidden work in the training journal.} Retries are counted at the stage where practice began. There were 386 across the ten stages, of which 155 came from the short seventh stage. The four totals below account for both rejected and replaced attempts.}
-\subhead{The first PPO update, up close}
-In the first update four workers each ran two trials of 73 decisions. All eight survived, yielding 584 samples. Three updates produced 1,752 samples. The second update supplied the strongest eligible actor, whose first 45 decisions stayed in the final game. A later update does not automatically replace a better earlier one.\par
-\subhead{A result worth keeping can still be replaced}
-The first session retained 293 actors, reached stage four and scored 109,800. Across seven sessions 1,281 attempts produced accepted actors. Forty-two automatic backtracks and one deliberate reopening removed 231. The final 1,050 cover stretches of six to 46 decisions. Each can be traced to its own training update.\par
-\backing{\textbf{Explore}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/mesures/production/reperes/campagne-journal.jsonl}{Training log}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/output/evidence/provenance-reperes.json}{Training history}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/stages.csv}{Stage data}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/output/evidence/controle-reperes-niveau-4.json}{First session}}
+% Page 23
+\hypertarget{jump23}{}\unit{Segment training}{Attempt counts and actor selection}{Attempt counts and actor selection}
+An \textbf{attempt} begins at a saved state and may include several PPO updates. A \textbf{retry} occurs when the search must restart because no candidate qualifies. \textbf{Backtracking} removes one or more previously accepted segments to change the starting state of a later attempt.\par
+\drawfig{practice}{\textbf{Retries by stage at the start of the attempt.} Stage 7 accounts for 155 of the 386 recorded retries. The totals distinguish attempts started from segments accepted and subsequently removed or retained.}
+\subhead{First trajectory collection}
+Each process produced two collision-free trajectories of 73 decisions. The four processes supplied $4\times2\times73=584$ examples for the first update. Three updates used 1,752 examples in total. The program retained the weights from the second update for the first 45 decisions of the final run.\par
+\subhead{Accounting across seven sessions}
+The first session produced 293 actors and reached stage 4 with 109,800 points. Across seven sessions, the program started 1,669 attempts. It accepted a segment in 1,281 cases and recorded a retry in 386. For the remaining two attempts, at the ends of sessions 5 and 6, the log ends with an update and records neither acceptance nor retry.\par
+The 42 automatic backtracks and one manual backtrack removed 231 segments. This leaves $1{,}281-231=1{,}050$ actors with segments ranging from 6 to 46 decisions. The log identifies the update that produced each actor.\par
+\backing{\textbf{Sources}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/mesures/production/reperes/campagne-journal.jsonl}{Training log}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/output/evidence/provenance-reperes.json}{Training history}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/stages.csv}{Stage data}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/output/evidence/controle-reperes-niveau-4.json}{First session}}
 
-% 24
-\hypertarget{jump24}{}\unit{Field guide}{A field guide to the ten stages}{A field guide to the ten stages}
-Several hazards can fill the same patch of screen. An incoming shot calls for a brief dodge. A wall requires finding a route that remains open. The following pages pair each illustrated encounter with two exact frames from the winning game.\par
-\drawfig{bestiary}{\textbf{Four enemies reimagined.} A and B are on the top row, C and D below. These original generated illustrations interpret formations, ring attacks, articulated vines and grabbing arms. The player never saw the illustrations.}
-\subhead{How to read the stage pages}
-A painted panorama introduces the encounter. Frames A and B show what actually happened. Their time labels refer to the full film from power-on. Tap a frame or follow its link to open that precise decision. Coordinates refer to the ship in game memory. Horizontal values increase to the right. Vertical values increase downward.\par
-The center column counts points earned and visual handoffs in the winning stage. The next two numbers count retries and backtracks during practice. A passage may start on one side of a stage boundary and end on the other.\par
-\subhead{What the pictures cannot tell us}
-The commentary describes movement supported by the trace. It cannot read the network's intentions or tell from a score increase alone whether a particular shot killed the boss. Stage names here describe the scenes.\par
-\backing{\textbf{Explore}\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?stage=1}{Watch from the start}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/stages.csv}{Stage data}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/explain_run.py}{Recreate frames}}
+% Page 24
+\hypertarget{jump24}{}\unit{Stage analysis}{Interpreting frames and trajectory measurements}{Interpreting frames and trajectory measurements}
+Wall geometry bounds the area available for movement. Projectiles and enemies further restrict accessible positions over time. Two frames from the same run in each stage illustrate the relationship between obstacle configuration, recorded inputs and ship movement.\par
+\drawfig{bestiary}{\textbf{Examples of moving obstacles.} Illustrations A through D depict drone formations, stone heads emitting rings, jointed vines and pincer cells. Object positions are measured in the emulator.}
+\subhead{Matching frames to the recording}
+On the following pages, the upper illustration provides context. Frames A and B come from the emulator. Selecting either frame or its link opens the recording at the corresponding decision. Times in minutes and seconds start at power-on. Coordinates $(x,y)$ come from game memory. The horizontal coordinate increases to the right and the vertical coordinate increases downward.\par
+The 16 intervals preceding a frame cover $16\times4$ frames, about $1.06$ seconds. Vertical range is $y_{\max}-y_{\min}$ and net displacement is $y_{\text{end}}-y_{\text{start}}$. A return to the original height can therefore give zero net displacement despite substantial movement.\par
+\subhead{Assigning measurements to stages}
+Score gains and switches come from the complete run. A segment can cross a stage boundary, and its switch counts toward the stage where it ends. Training retries and backtracks count toward the stage where the attempt began. The frames document movement without establishing the causal role of any individual shot.\par
+\backing{\textbf{Sources}\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?stage=1}{Full recording}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/stages.csv}{Stage data}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/explain_run.py}{Recreate frames}}
 
-% 25
-\hypertarget{jump25}{}\unit{Stage 1 of 10    \quad\textperiodcentered\quad 3 min 00 s}{The sand tunnel and the jaws}{Stage 1   /   The sand tunnel and the jaws}
-\renewcommand{\activeframes}{\framezone{0}{180}{187}{861}\framezone{290}{180}{187}{2120}}
-\drawfig{stage-01}{\textbf{A.} A sand creature rises into the flight path. \textbf{B.} The jaws occupy most of the right side while another object moves through the gap.}
+% Page 25
+\hypertarget{jump25}{}\unit{Stage 1 of 10 \quad\textperiodcentered\quad Play time \duree{3}{00}}{Vertical movement in the sand tunnel}{Stage 1 / Vertical movement in the sand tunnel}
+\renewcommand{\activeframes}{\framezone{0}{180.4}{187.4}{861}\framezone{290}{180.4}{187.4}{2120}}
+\drawfig{stage-01}{\textbf{A.} A sand creature crosses the line of fire. \textbf{B.} Jaws occupy the right side of the passage as another object crosses the opening.}
 \renewcommand{\activeframes}{}
-\textbf{The obstacle.} The first player could earn points on the opening waves and still miss the boss. Entering a narrowing tunnel with a bad height or little equipment leaves fewer ways to dodge. The jaws arrive well beyond the old time limit.\par
-\textbf{What changed.} Local practice preserved successful openings. It rewarded useful equipment and could detect a fall in the first boss's health. Over about a second before frame B, the ship stayed at the left edge and descended from 53 to 82. The actor held the fire button throughout the stage.\par
-\textbf{Evidence of progress.} The visual player entered stage two after 2,709 decisions with 21,400 points. The whole first stage needed just one training retry.\par
-\backing{\textbf{Explore}\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?stage=1}{Start this stage}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=861}{Frame A}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=2120}{Frame B}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/stages.csv}{Stage data}}
+\textbf{Movement constraints.} Entry height and the weapons already equipped partly determine the evasive movements available in the tunnel. Frame B corresponds to decision 2,120, beyond the original test limit of 1,500 decisions.\par
+\textbf{Training and trajectory.} Resuming from a saved state preserves validated segments. The reward accounts for equipment and can include damage to the first boss. Before frame B, the ship descends from $y=53$ to $y=82$ at $x=16$. Button B remains pressed at every decision in this stage.\par
+\textbf{Stage boundary.} The controller reaches stage 2 after 2,709 decisions with 21,400 points. Of 61 accepted segments starting in stage 1, 60 end there. The last continues into stage 2. The log records one training retry.\par
+\backing{\textbf{Sources}\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?stage=1}{Stage start}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=861}{Frame A}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=2120}{Frame B}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/stages.csv}{Stage data}}
 
-% 26
-\hypertarget{jump26}{}\unit{Stage 2 of 10    \quad\textperiodcentered\quad 3 min 11 s}{Moving gaps between bubbles}{Stage 2   /   Moving gaps between bubbles}
-\renewcommand{\activeframes}{\framezone{0}{180}{187}{4180}\framezone{290}{180}{187}{5320}}
-\drawfig{stage-02}{\textbf{A.} Large green and blue bubbles obscure the open path. \textbf{B.} A translucent body encloses a bright cluster, directly along the beam.}
+% Page 26
+\hypertarget{jump26}{}\unit{Stage 2 of 10 \quad\textperiodcentered\quad Play time \duree{3}{11}}{Changing gaps between bubbles}{Stage 2 / Changing gaps between bubbles}
+\renewcommand{\activeframes}{\framezone{0}{180.4}{187.4}{4180}\framezone{290}{180.4}{187.4}{5320}}
+\drawfig{stage-02}{\textbf{A.} Green and blue bubbles of different sizes form several passages. \textbf{B.} A translucent membrane surrounds a bright core in the line of fire.}
 \renewcommand{\activeframes}{}
-\textbf{The obstacle.} An empty space between two bubbles may close while the ship is crossing it. The closest object alone gives little indication of the next opening. The actor also receives relative velocities and a summary of objects in surrounding directions.\par
-\textbf{The recorded maneuver.} In the second leading to A, the ship moved down from 63 to 102. It repeatedly requested down-left, eventually against the left edge. At B it was higher, at 88, still firing. These are different moments in the same continuous passage.\par
-\textbf{Practice.} All 64 attempts that began here produced an accepted passage. Some winners came only after several PPO updates. Zero retries therefore says nothing about whether the first sampled trajectories were safe.\par
-\backing{\textbf{Explore}\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?stage=2}{Start this stage}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=4180}{Frame A}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=5320}{Frame B}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/stages.csv}{Stage data}}
+\textbf{Moving obstacles.} A gap can narrow during the crossing. Distance to the nearest bubble alone cannot predict how the gap will change. The observation also includes velocity components for selected objects and maps of nearby hazards.\par
+\textbf{Measured movement.} In the interval before A, the vertical coordinate increases from 63 to 102. Down-Left occurs several times in the record, including when the horizontal coordinate reaches 16. In B, the ship is higher at $y=88$, with B and Y pressed.\par
+\textbf{Segment validation.} All 64 attempts starting in this stage yielded an eligible segment. Some required several PPO updates. The absence of retries therefore gives no indication of survival on the first sample.\par
+\backing{\textbf{Sources}\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?stage=2}{Stage start}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=4180}{Frame A}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=5320}{Frame B}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/stages.csv}{Stage data}}
 
-% 27
-\hypertarget{jump27}{}\unit{Stage 3 of 10    \quad\textperiodcentered\quad 6 min 10 s}{Rock walls and parallel beams}{Stage 3   /   Rock walls and parallel beams}
-\renewcommand{\activeframes}{\framezone{0}{180}{187}{7870}\framezone{290}{180}{187}{9700}}
-\drawfig{stage-03}{\textbf{A.} The rock face makes the usable gap much smaller than the screen. \textbf{B.} Two long beams bracket the central mechanism.}
+% Page 27
+\hypertarget{jump27}{}\unit{Stage 3 of 10 \quad\textperiodcentered\quad Play time \duree{6}{10}}{Clearance between rock walls and beams}{Stage 3 / Clearance between rock walls and beams}
+\renewcommand{\activeframes}{\framezone{0}{180.4}{187.4}{7870}\framezone{290}{180.4}{187.4}{9700}}
+\drawfig{stage-03}{\textbf{A.} The rock wall reduces vertical clearance near the center of the frame. \textbf{B.} Parallel beams define a corridor in front of the central mechanism.}
 \renewcommand{\activeframes}{}
-\textbf{The obstacle.} A player that sits against the left boundary has few options when a rock formation closes in. The actor's object list has no continuous outline of the cave. It must find actions that keep the passage viable several moments ahead.\par
-\textbf{What worked here.} In about one second before frame A the ship advanced from 52 to 96 horizontally and climbed from 85 to 67. By B it had returned to the left, between the two beams. Training kept a passage only after checking the extra stretch beyond its planned end.\par
-\textbf{The cost.} This stage consumed the most practice decisions, about 464,000. Nine backtracks removed 42 previously accepted passages. The final crossing lasted a little over six minutes.\par
-\backing{\textbf{Explore}\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?stage=3}{Start this stage}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=7870}{Frame A}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=9700}{Frame B}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/stages.csv}{Stage data}}
+\textbf{Passage geometry.} At the left edge, the ship has little room to retreat as the wall scrolls past. The observation vector contains no continuous outline of that wall.\par
+\textbf{Trajectory and selection.} Before A, the horizontal coordinate increases from 52 to 96 and the vertical coordinate decreases from 85 to 67. The ship thus moves forward while climbing. In B, it is back on the left, between the beams. Acceptance of a segment also requires survival through the test margin.\par
+\textbf{Training volume.} Attempts starting in this stage account for 463,925 decisions, the largest total across the ten stages. Nine backtracks removed 42 previously accepted segments. The retained crossing lasts just over six minutes.\par
+\backing{\textbf{Sources}\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?stage=3}{Stage start}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=7870}{Frame A}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=9700}{Frame B}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/stages.csv}{Stage data}}
 
-% 28
-\hypertarget{jump28}{}\unit{Stage 4 of 10    \quad\textperiodcentered\quad 4 min 12 s}{Ring attacks in the stone corridor}{Stage 4   /   Ring attacks in the stone corridor}
-\renewcommand{\activeframes}{\framezone{0}{180}{187}{12000}\framezone{290}{180}{187}{14330}}
-\drawfig{stage-04}{\textbf{A.} Two rings float across the gap between stone heads. \textbf{B.} Stone jaws frame a narrow firing lane.}
+% Page 28
+\hypertarget{jump28}{}\unit{Stage 4 of 10 \quad\textperiodcentered\quad Play time \duree{4}{12}}{Ring avoidance in the stone corridor}{Stage 4 / Ring avoidance in the stone corridor}
+\renewcommand{\activeframes}{\framezone{0}{180.4}{187.4}{12000}\framezone{290}{180.4}{187.4}{14330}}
+\drawfig{stage-04}{\textbf{A.} Two rings cross the opening between stone heads. \textbf{B.} Jaws delimit a narrow corridor along the firing axis.}
 \renewcommand{\activeframes}{}
-\textbf{The obstacle.} Every shot adds a moving obstacle to a passage whose roof and floor are already close. A large burst can cover both an enemy and the ship. That same flash can provide an unusually clear signal for changing actors.\par
-\textbf{The recorded response.} The handoff on page 22 happened between these two scenes. The player switched from holding neutral to moving right. Near B, vertical position ranged from 84 to 132 in roughly one second, then settled at 118. The ship was still near the left edge.\par
-\textbf{The milestone.} The first visual checkpoint stopped partway through this level. Continuing from that earned position completed it. The full route gained 65,300 points here, second only to the fortress.\par
-\backing{\textbf{Explore}\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?stage=4}{Start this stage}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=12000}{Frame A}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=14330}{Frame B}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/stages.csv}{Stage data}}
+\textbf{Brightness changes.} The rings move in a space already bounded by the floor and ceiling. An explosion can temporarily obscure objects while producing measurable contrast in a region of the image.\par
+\textbf{Recorded actions.} The switch described on page 22 occurs between the two frames. At that point, the direction changes from neutral to Right. Over the 16 intervals before B, the vertical coordinate ranges from 84 to 132 and ends at 118. The range is $132-84=48$ units. The horizontal coordinate stays at 16.\par
+\textbf{Progress between sessions.} The first session ended partway through this stage. Later attempts resumed from the state reached. The gain of 65,300 points is the second largest on the route, after the 68,000 points in stage 9.\par
+\backing{\textbf{Sources}\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?stage=4}{Stage start}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=12000}{Frame A}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=14330}{Frame B}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/stages.csv}{Stage data}}
 
-% 29
-\hypertarget{jump29}{}\unit{Stage 5 of 10    \quad\textperiodcentered\quad 3 min 54 s}{Two dragons and a ceiling of fire}{Stage 5   /   Two dragons and a ceiling of fire}
-\renewcommand{\activeframes}{\framezone{0}{180}{187}{16840}\framezone{290}{180}{187}{17330}}
-\drawfig{stage-05}{\textbf{A.} A looping body splits the screen. \textbf{B.} A stream of flame moves across a narrower space while another head rises below.}
+% Page 29
+\hypertarget{jump29}{}\unit{Stage 5 of 10 \quad\textperiodcentered\quad Play time \duree{3}{54}}{Space occupied by the fire dragons}{Stage 5 / Space occupied by the fire dragons}
+\renewcommand{\activeframes}{\framezone{0}{180.4}{187.4}{16840}\framezone{290}{180.4}{187.4}{17330}}
+\drawfig{stage-05}{\textbf{A.} A dragon's curved body divides the available space. \textbf{B.} A jet of flame crosses that space as a second head appears below.}
 \renewcommand{\activeframes}{}
-\textbf{The obstacle.} The fire above and below leaves a band of usable space. The moving bodies can divide that band. Reacting only to the closest head would neglect the position of the rest of the threat.\par
-\textbf{The maneuver.} In frame A the ship is almost hidden against the upper-right boundary. It stayed at vertical coordinate 32 for the preceding second. About 33 seconds later, in B, it was on the opposite edge at height 86. The successful route used both extremes of the screen.\par
-\textbf{Practice evidence.} Eighty handoffs included ten triggered by a drop in light. A darker tile can be as informative as a flash here. Only three retries were logged, despite the crowded picture.\par
-\backing{\textbf{Explore}\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?stage=5}{Start this stage}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=16840}{Frame A}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=17330}{Frame B}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/stages.csv}{Stage data}}
+\textbf{Extent of obstacles.} Flames along the floor and ceiling restrict vertical clearance. The moving bodies can split this band into two regions. The position of a single head does not describe the entire occupied area.\par
+\textbf{Recorded positions.} In A, the ship is at the upper right at $(224,32)$. Its vertical coordinate remained at 32 for the preceding 16 intervals. About 33 seconds later, in B, its position is $(16,86)$ at the left edge.\par
+\textbf{Direction of threshold crossing.} Of 80 visual switches, 10 correspond to decreasing brightness, or $10/80=12.5\%$. The other 70 correspond to an increase. Three attempts required a retry.\par
+\backing{\textbf{Sources}\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?stage=5}{Stage start}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=16840}{Frame A}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=17330}{Frame B}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/stages.csv}{Stage data}}
 
-% 30
-\hypertarget{jump30}{}\unit{Stage 6 of 10    \quad\textperiodcentered\quad 4 min 29 s}{The vine that closes the exit}{Stage 6   /   The vine that closes the exit}
-\renewcommand{\activeframes}{\framezone{0}{180}{187}{20350}\framezone{290}{180}{187}{22050}}
-\drawfig{stage-06}{\textbf{A.} Thorny branches reach in from above and below. \textbf{B.} A broad plant head fills the left side and its segmented stem curves underneath.}
+% Page 30
+\hypertarget{jump30}{}\unit{Stage 6 of 10 \quad\textperiodcentered\quad Play time \duree{4}{29}}{Ship movement near jointed vines}{Stage 6 / Ship movement near jointed vines}
+\renewcommand{\activeframes}{\framezone{0}{180.4}{187.4}{20350}\framezone{290}{180.4}{187.4}{22050}}
+\drawfig{stage-06}{\textbf{A.} Thorny branches enter the corridor from above and below. \textbf{B.} A plant head occupies the left side and its jointed stem extends downward.}
 \renewcommand{\activeframes}{}
-\textbf{The obstacle.} A moving stem changes the shape of the safe region. Staying on a firing line for one more moment can remove the escape route. The equipment row also competes for attention with the moving scenery.\par
-\textbf{What the ship did.} In the second before A, horizontal position dropped from 60 to 33. Near B, the ship climbed from vertical coordinate 85 to 49. This carried it above the large head while it continued to fire. The observations document that movement. They cannot establish a conscious plan.\par
-\textbf{How it was retained.} All 93 accepted practice passages that began here survived later revisions. Seven other attempts required retries. The final game left this stage with six lives in reserve.\par
-\backing{\textbf{Explore}\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?stage=6}{Start this stage}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=20350}{Frame A}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=22050}{Frame B}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/stages.csv}{Stage data}}
+\textbf{Changes in clearance.} The jointed stem changes the width of the area available to the ship. An initially clear position may lie in the path of the stem a few frames later.\par
+\textbf{Measured movement.} Before A, the ship retreats from $x=60$ to $x=33$. Before B, it climbs from $y=85$ to $y=49$, a change of 36 units upward. In B, the ship is above the plant head with both firing buttons pressed.\par
+\textbf{Segment retention.} All 93 segments accepted from this stage remain in the final version. Seven other attempts required a retry. The game showed six lives in reserve at the exit.\par
+\backing{\textbf{Sources}\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?stage=6}{Stage start}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=20350}{Frame A}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=22050}{Frame B}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/stages.csv}{Stage data}}
 
-% 31
-\hypertarget{jump31}{}\unit{Stage 7 of 10    \quad\textperiodcentered\quad 1 min 49 s}{The shortest stage took the most retries}{Stage 7   /   The shortest stage took the most retries}
-\renewcommand{\activeframes}{\framezone{0}{180}{187}{23437}\framezone{290}{180}{187}{24020}}
-\drawfig{stage-07}{\textbf{A.} The wall ahead narrows an already tight horizontal lane. \textbf{B.} A four-core machine waits between metal boundaries.}
+% Page 31
+\hypertarget{jump31}{}\unit{Stage 7 of 10 \quad\textperiodcentered\quad Play time \duree{1}{49}}{Adjusting segment length in the maze}{Stage 7 / Adjusting segment length in the maze}
+\renewcommand{\activeframes}{\framezone{0}{180.4}{187.4}{23437}\framezone{290}{180.4}{187.4}{24020}}
+\drawfig{stage-07}{\textbf{A.} A wall reduces the height of the horizontal passage. \textbf{B.} A machine with four cores occupies the space between metal walls.}
 \renewcommand{\activeframes}{}
-\textbf{The blockage.} The training log reports a stall at decision 23,437. A viable exit for one actor often left the next with too little time to turn. Practice had already retreated to decision 23,310.\par
-\textbf{The intervention.} We shortened the target from 15 to 12 decisions and the guard from 12 to 10. We removed the starting checkpoint for that session and kept a reward for finding clear space among the blue walls. Four workers tried three trajectories each. No rule specified which way to turn.\par
-\textbf{The escape.} In the second before A, the ship moved left from 160 to 32 while its vertical coordinate stayed at 124. The successful crossing took 109 seconds. Training discarded 103 previously accepted passages.\par
-\backing{\textbf{Explore}\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?stage=7}{Start this stage}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=23437}{Frame A}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=24020}{Frame B}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/stages.csv}{Stage data}}
+\textbf{Interruption of progress.} The furthest point reached by the end of session 3 was decision 23,437. Session 4 resumed at decision 23,310, or 127 decisions earlier. An exit too close to the next bend could limit the time available to correct direction.\par
+\textbf{Protocol changes.} Target duration decreased from 15 to 12 decisions and the margin from 12 to 10. The session retained the reward for clearance ahead of blue walls and omitted loading the initial model. Four processes each produced three trajectories per collection. These simultaneous changes prevent isolation of the duration effect.\par
+\textbf{Movement and retries.} Before A, the horizontal coordinate falls from 160 to 32 while the vertical coordinate stays at 124. The stage lasts about 109 seconds. Training backtracks removed 103 previously accepted segments.\par
+\backing{\textbf{Sources}\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?stage=7}{Stage start}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=23437}{Frame A}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=24020}{Frame B}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/stages.csv}{Stage data}}
 
-% 32
-\hypertarget{jump32}{}\unit{Stage 8 of 10    \quad\textperiodcentered\quad 4 min 57 s}{A succession of bosses}{Stage 8   /   A succession of bosses}
-\renewcommand{\activeframes}{\framezone{0}{180}{187}{25350}\framezone{290}{180}{187}{26830}}
-\drawfig{stage-08}{\textbf{A.} Two segmented arms extend from a crystal-shaped body. \textbf{B.} A circular machine releases projectiles at several heights.}
+% Page 32
+\hypertarget{jump32}{}\unit{Stage 8 of 10 \quad\textperiodcentered\quad Play time \duree{4}{57}}{Training protocol for successive boss encounters}{Stage 8 / Training protocol for successive boss encounters}
+\renewcommand{\activeframes}{\framezone{0}{180.4}{187.4}{25350}\framezone{290}{180.4}{187.4}{26830}}
+\drawfig{stage-08}{\textbf{A.} Two jointed arms extend from a crystalline body. \textbf{B.} A circular machine emits projectiles at several heights.}
 \renewcommand{\activeframes}{}
-\textbf{The obstacle.} The shape of the threat changes several times in one stage. A lane that worked against a flexible arm can lead directly into the next spread of projectiles. Survival has to extend past the end of each encounter.\par
-\textbf{How training changed.} After the maze, target passages expanded to 36 decisions plus 26 for checking. The wall-clearance reward was switched off. When the next passage proved difficult, the trainer could shorten the horizon or reuse a preceding actor as a starting point.\par
-\textbf{On screen.} Before B, the ship moved from horizontal position 41 to 16. Its height ranged from 107 to 157. Every one of the 140 recorded handoffs here used a rising brightness threshold.\par
-\backing{\textbf{Explore}\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?stage=8}{Start this stage}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=25350}{Frame A}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=26830}{Frame B}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/stages.csv}{Stage data}}
+\textbf{Successive obstacles.} In A, the available space depends on arm position. In B, it depends on the separation between successive projectiles. The position at the end of a segment constrains movement options for the next actor.\par
+\textbf{Exercise duration.} After the maze, the protocol specified 36 decisions and a margin of 26, with no wall penalty. On a retry, the program could shorten the exercise or reuse the preceding actor's parameters.\par
+\textbf{Movement and switches.} Before B, the horizontal coordinate falls from 41 to 16 while the vertical coordinate ranges from 107 to 157. All 140 visual switches recorded in this stage correspond to upward threshold crossings.\par
+\backing{\textbf{Sources}\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?stage=8}{Stage start}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=25350}{Frame A}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=26830}{Frame B}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/stages.csv}{Stage data}}
 
-% 33
-\hypertarget{jump33}{}\unit{Stage 9 of 10    \quad\textperiodcentered\quad 5 min 50 s}{The fortress required a different approach}{Stage 9   /   The fortress required a different approach}
-\renewcommand{\activeframes}{\framezone{0}{180}{187}{30403}\framezone{290}{180}{187}{33430}}
-\drawfig{stage-09}{\textbf{A.} The ship climbs at the extreme right of a corridor of panels. \textbf{B.} Two large walkers occupy most of the vertical opening.}
+% Page 33
+\hypertarget{jump33}{}\unit{Stage 9 of 10 \quad\textperiodcentered\quad Play time \duree{5}{50}}{Resuming training in the fortress}{Stage 9 / Resuming training in the fortress}
+\renewcommand{\activeframes}{\framezone{0}{180.4}{187.4}{30403}\framezone{290}{180.4}{187.4}{33430}}
+\drawfig{stage-09}{\textbf{A.} The ship climbs along the right edge of a paneled corridor. \textbf{B.} Two walkers occupy much of the opening.}
 \renewcommand{\activeframes}{}
-\textbf{The obstacle.} Ending one short exercise alive could leave the ship badly placed for the next wall. The training log records a deliberate change of approach at decision 30,403. The training code was asked to reopen 228 decisions. It removes whole passages, so it actually reopened 14 actors covering 238 decisions, almost 16 seconds.\par
-\textbf{What changed.} Training resumed at decision 30,165 with a warm PPO actor, a 36-decision target and a 26-decision check. The terrain bonus was off. On the retained approach to A the ship stayed at horizontal position 224 and climbed from 143 to 79.\par
-\textbf{The result.} The fortress produced the largest score gain. All rewinds took place during practice. The film shows one uninterrupted approach.\par
-\backing{\textbf{Explore}\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?stage=9}{Start this stage}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=30403}{Frame A}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=33430}{Frame B}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/stages.csv}{Stage data}}
+\textbf{Extent of backtracking.} The exit position of one exercise could limit options for passing the next wall. At decision 30,403, a request specified a rollback of 228 decisions. Because the program removes only whole segments, it removed 14 covering 238 decisions, almost 16 seconds.\par
+\textbf{Restart conditions.} Training resumed at decision $30{,}403-238=30{,}165$ with a pretrained PPO actor, a target of 36 decisions and a margin of 26. The wall penalty was disabled. Before A, the horizontal coordinate stays at 224 while the vertical coordinate falls from 143 to 79.\par
+\textbf{Evaluation result.} Backtracking occurred during training. The recorded crossing proceeds without interruption. Its gain of 68,000 points is the largest of the ten stages.\par
+\backing{\textbf{Sources}\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?stage=9}{Stage start}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=30403}{Frame A}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=33430}{Frame B}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/stages.csv}{Stage data}}
 
-% 34
-\hypertarget{jump34}{}\unit{Stage 10 of 10    \quad\textperiodcentered\quad 4 min 33 s}{The final chamber and the escape}{Stage 10   /   The final chamber and the escape}
-\renewcommand{\activeframes}{\framezone{0}{180}{187}{35500}\framezone{290}{180}{187}{37200}}
-\drawfig{stage-10}{\textbf{A.} Jointed claws sweep through the organic passage. \textbf{B.} A brain hangs above the opening with two purple objects below it.}
+% Page 34
+\hypertarget{jump34}{}\unit{Stage 10 of 10 \quad\textperiodcentered\quad Play time \duree{4}{33}}{Verification of entry into the ending sequence}{Stage 10 / Verification of entry into the ending sequence}
+\renewcommand{\activeframes}{\framezone{0}{180.4}{187.4}{35500}\framezone{290}{180.4}{187.4}{37200}}
+\drawfig{stage-10}{\textbf{A.} Jointed pincers cross the passage. \textbf{B.} Two purple objects appear below the brain-like structure above the opening.}
 \renewcommand{\activeframes}{}
-\textbf{The obstacle.} The last chamber is an unreliable place to judge progress by score. By B the score had already reached 391,400. The player still had 716 decisions to make before its last handoff. A score-based stopping rule could have missed the ending.\par
-\textbf{The response.} Near A, the ship held the left boundary while firing. In the second before B, it advanced from 16 to 32. The 114 handoffs here covered passages of 35 or 36 decisions. The trainer verified the closing transition explicitly.\par
-\textbf{The finish.} No attempt starting here needed a full retry. Some selected actors still required up to 13 updates. The ship left the first loop with eight spare lives.\par
-\backing{\textbf{Explore}\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?stage=10}{Start this stage}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=35500}{Frame A}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=37200}{Frame B}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/stages.csv}{Stage data}}
+\textbf{Score interpretation.} In B, at decision 37,200, the score has already reached its final value of 391,400 points. Neural control continues for $37{,}916-37{,}200=716$ decisions. A stopping rule based solely on a stable score could end the trial before the stage is complete.\par
+\textbf{Recorded trajectory.} In A, the ship is on the left in firing position. Over the 16 intervals before B, the horizontal coordinate increases from 16 to 32. The 114 switches in this stage end segments lasting 35 or 36 decisions.\par
+\textbf{Final-stage verification.} The first of the 114 segments began in the previous stage. All 113 attempts starting in stage 10 produced a segment without a retry, with up to 13 updates per actor. Verification covered the ending sequence and return to play with eight lives in reserve.\par
+\backing{\textbf{Sources}\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?stage=10}{Stage start}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=35500}{Frame A}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=37200}{Frame B}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/stages.csv}{Stage data}}
 
-% 35
-\hypertarget{jump35}{}\unit{Results and limits}{What proves the clear?}{What proves the clear?}
-The test begins at console power-on. Default selections enter the game. The first forward target starts the policy. From that point the player advances continuously, without loading practice states, changing memory, using continues or jumping to a later stage.\par
-\drawfig{proof}{\textbf{The ending, frame by frame.} The complete silent recording contains 162,913 console frames, about 45 minutes and 11 seconds. The two right-hand images were taken during neutral input after the final neural decision.}
-\subhead{Cross-checking the result}
-One frontend ran the C++ bridge. A second used the older Python callbacks, sending buttons individually and recomputing the tile measurements. We compared the button stream, raw images, handoff decisions, stage order and final working memory. Every frame was checked for the explosion signature. The replays agreed on ten stages, 391,400 points and zero deaths.\par
-Both interfaces use the same Snes9x core and share the neural and object code. Agreement detects many interface or capture errors. It cannot validate the core against the physical console.\par
-\subhead{Why keep watching after the score stops?}
-The closing sequence began at decision 37,892. The last handoff came 24 decisions later. After the film, 224 additional neutral frames confirmed the opening state of the next loop with eight spare lives. We did not train or evaluate a second clear.\par
-\backing{\textbf{Explore}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/output/evidence/controle-reperes.json}{Verification}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/audit_reperes.py}{Independent frontend}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/verify_reperes.py}{Verifier}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=37916}{Ending}}
+% Page 35
+\hypertarget{jump35}{}\unit{Results and limitations}{First-loop verification from power-on}{First-loop verification from power-on}
+The startup sequence retains the default options. Detection of the first target ahead of the ship activates the first actor. During play, the controller loads no training states and makes no direct changes to game memory. The run uses no continues or stage skips.\par
+\drawfig{proof}{\textbf{Breakdown of the 162,913 frames in the silent recording.} The 37,916 decisions span $37{,}916\times4=151{,}664$ frames. The two images on the right come from the next 6,908 frames, during which all buttons are released. The recording lasts about 45 min 11 s.}
+\subhead{Comparison of two emulation interfaces}
+The comparison uses one run with the C++ module and another with the original Python callbacks. The Python interface transmits individual button states and recomputes brightness sums. The comparison covers actions, raw frames, actor switches, stage order and final memory. At every frame, the verification program checks whether the game signals a ship explosion.\par
+During this revision, both runs on the Mac central processor reproduced the archived actions and raw frames. Both confirm completion of ten stages with 391,400 points and no lives lost. They share the Snes9x core and the code for object processing and neural inference, limiting the independence of the comparison. Agreement with a physical console remains untested.\par
+\subhead{First-loop completion criterion}
+The ending sequence begins at decision 37,892, or 24 decisions before the last switch. After the recording ends, 224 frames with no input confirm the return to play with eight lives in reserve. Training and evaluation do not cover the entire second loop.\par
+\backing{\textbf{Sources}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/output/evidence/controle-reperes.json}{Verification}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/audit_reperes.py}{Python interface}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/verify_reperes.py}{Verifier}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=37916}{Ending}}
 
-% 36
-\hypertarget{jump36}{}\unit{Results and limits}{What if a button is held too long?}{What if a button is held too long?}
-A fixed route can be perfectly repeatable and extremely fragile. We ran 23 evaluations on each of two frozen controllers using the Mac CPU. Each had one standard run and 22 deliberate changes. The question was whether the player could return to a winning route.\par
-\drawfig{stress}{\textbf{All 46 evaluations.} The six successes under perturbation preserved the effective commands of the normal run. Each success means a complete first loop. Each policy faced the same schedule, which could fall in different scenes.}
-\subhead{Where the six successes came from}
-Waiting 1, 4, 8 or 16 extra frames after the menus simply shortened the visual player's wait for first contact. Two extended holds also succeeded. At decisions 25,000 and 35,000, holding for four extra frames supplied exactly the next command of the original run. After accounting for the duplicated hold, the effective streams matched.\par
-\subhead{What failed}
-All three changes to menu timing failed. So did the eight other holds and all five games with sampled choices. The timed controller failed all 22 changes. These are selected stress cases, too few and too dependent to estimate a population win rate. \textbf{None demonstrated a completed recovery after an altered effective route.}\par
-The standard victory was checked on every frame. The stress sweep checked deaths at decision boundaries. The two tests therefore have different temporal resolution.\par
-\backing{\textbf{Explore}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/stress.py}{Test schedule}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/mesures/robustness/stress.csv}{46 runs}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/check_robustness.py}{Check command equivalence}}
+% Page 36
+\hypertarget{jump36}{}\unit{Results and limitations}{Robustness to input perturbations}{Robustness to input perturbations}
+The test on the Mac central processor includes one reference run and 22 perturbed trials per controller with fixed parameters. Ten extended-press trials add one or four frames to the actions preceding decisions 750, 5,000, 15,000, 25,000 and 35,000.\par
+\drawfig{stress}{\textbf{Outcomes of 46 runs.} The two middle columns count completed first loops. The last column gives trials per controller. A perturbation at a given decision number can occur in different scenes for the two controllers.}
+\subhead{Input agreement in the six successful trials}
+After the menus, a delay of 1, 4, 8 or 16 frames reduces the wait for the first target by the same amount. In all four cases, the controller with visual switches begins acting at the same instant.\par
+At decisions 25,000 and 35,000, holding the preceding action for four extra frames reproduces the action scheduled for that interval. Accounting for this repetition, both input sequences agree with the reference.\par
+\subhead{Scope of the recovery test}
+Menu delays of 1, 16 or 60 frames, the other eight extended presses and all five sampling trials led to failure. The timed controller failed all 22 perturbations. None of the hybrid controller's six successes demonstrates recovery after an effective deviation. These trials are interdependent and cover too few situations to estimate a general success rate.\par
+In these trials, the program checks for life loss at the end of each decision. The resulting resolution is four frames, compared with one frame in the verification on page 35.\par
+\backing{\textbf{Sources}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/stress.py}{Test schedule}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/mesures/robustness/stress.csv}{46 runs}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/check_robustness.py}{Input equivalence}}
 
-% 37
-\hypertarget{jump37}{}\unit{Results and limits}{Apple M2 and NVIDIA on the same workload}{Apple M2 and NVIDIA on the same workload}
-How fast can each machine collect experience and update a small network? The earlier hardware campaign compared CPU and GPU training on an Apple M2 and on a PC with an Intel Core i7-3770 and a GeForce RTX 2060 SUPER. On both machines the CPU ran Snes9x.\par
-\drawfig{throughput}{\textbf{Twelve matched training runs.} Each configuration used three common seeds, four emulator workers, 300 updates and 460,800 decisions per run. Time columns are separate medians. Startup, transfers and checks also consume time.}
-\subhead{Why the CPU finished first}
-MPS is the Apple GPU interface used by PyTorch. CUDA is the NVIDIA interface. The M2 CPU processed 1,792 decisions per second, about 27\% more than MPS. The PC CPU processed about 8\% more than CUDA. Collection alone took a median 217 seconds on the M2 CPU. Accelerating only the neural calculation leaves that work in place. Small batches also incur repeated dispatch and synchronization costs.\par
-\subhead{What the comparison can support}
-Four extra Mac runs and one interrupted MPS run were excluded from the paired summary. The first batches matched across devices, but only 134 of the 900 groups matched when we compared all updates. As learning changes the actions, future inputs change too. Page 42 separates out a fixed-input test.\par
-\backing{\textbf{Explore}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/hardware.csv}{Hardware data}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/mesures/series/essais.csv}{Run times}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/mesures/series/appariement.csv}{Matched inputs}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/HARDWARE.md}{Methods}}
+% Page 37
+\hypertarget{jump37}{}\unit{Results and limitations}{Training throughput on Apple M2 and PC}{Training throughput on Apple M2 and PC}
+The earlier benchmark compares the central processing unit (CPU) and graphics processing unit (GPU) of two machines. The Mac uses an Apple M2 chip. The PC combines an Intel Core i7-3770 with a GeForce RTX 2060 SUPER. Emulation runs on the CPU in every configuration.\par
+\drawfig{throughput}{\textbf{Median throughput over three matched trials per configuration.} The twelve training runs use three initial values of the pseudorandom generator, called seeds, shared across the four configurations. Each run uses four emulator processes, 300 updates and 460,800 decisions. Time medians are computed separately. Total time also includes startup, transfers and checks.}
+\subhead{Observed throughput differences}
+For neural computation, PyTorch accesses the GPU through Metal Performance Shaders (MPS) on the Mac and CUDA on the PC. Using throughput values before rounding to whole decisions per second gives the relative CPU advantage on each machine.\par
+\shortmath{$\text{Mac}\quad 1{,}792/1{,}412.1-1\simeq26.9\%\qquad \text{PC}\quad 1{,}210.44/1{,}120.95-1\simeq8.0\%.$}
+On the M2 CPU, median collection time is 216.7~s and median total time is 257.1~s. Faster updates do not directly reduce collection time. Launch and synchronization costs may also limit throughput with small batches.\par
+\subhead{Trajectory comparability}
+Four additional Mac trials and one interrupted MPS trial are excluded. The first batches agreed, then actions changed subsequent observations. Of 900 matched batch groups, 134 were identical across all four configurations. The protocol on page 42 uses identical batches on both machines.\par
+\backing{\textbf{Sources}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/hardware.csv}{Hardware data}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/mesures/series/essais.csv}{Run times}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/mesures/series/appariement.csv}{Matched inputs}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/HARDWARE.md}{Methods}}
 
-% 38
-\hypertarget{jump38}{}\unit{Results and limits}{How much training produced the win?}{How much training produced the win?}
-The final visual campaign used the Apple M2 CPU alone. The seven sessions changed their exercise length and sometimes the initial weights or terrain reward. A \textbf{sample} is one decision made while exploring. The same few seconds may therefore appear in thousands of samples.\par
-\drawfig{cost}{\textbf{Exploration and retention.} Goal and guard count decisions. The retained column attributes each final actor to the session that trained it. The duration sums estimated active session intervals, rounded to the nearest second.}
-\subhead{What the clock includes}
-The log records roughly 2.36 million exploratory decisions in 31 minutes and 39 seconds of active sessions. Elapsed time from initial launch to the last log entry was about 41 minutes, including pauses. The active estimate uses log timestamps. It is less precise than the separate timed hardware runs.\par
-\subhead{What the total leaves out}
-The count excludes checks of candidate players, the final replays, earlier experiments and the 230,400-decision PPO checkpoint used to start many passages. It is the marginal training cost of the visual campaign. Dividing by the 37,916 deployed decisions gives about 62 exploratory decisions per final one. This is an average. Stage three alone used more exploratory decisions than stages one, two and ten combined.\par
-A retained actor is credited to the session that trained it. A later session can erase earlier work. Adding the largest distance reached in each session would count some difficult passages twice.\par
-\backing{\textbf{Explore}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/mesures/production/reperes/chronologie.csv}{Session times}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/mesures/production/reperes/campagne-sessions.csv}{Settings}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/mesures/production/reperes/campagne-journal.jsonl}{Training log}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/stages.csv}{Stage data}}
+% Page 38
+\hypertarget{jump38}{}\unit{Results and limitations}{Exploration volume and session duration}{Exploration volume and session duration}
+All seven sessions of the visual-switching campaign ran on the Mac M2 CPU. They differed in exercise duration, starting parameters or wall penalty. Each exploratory decision provides one training example.\par
+\drawfig{cost}{\textbf{Examples and actors by session.} Target and margin are expressed in decisions. The wall column indicates whether the corresponding reward term was active. Each actor in the final version counts toward the session that produced it.}
+\subhead{Estimated active time}
+Log timestamps give an estimated sum of active intervals of 31 min 39 s for 2,356,082 exploratory decisions. Elapsed time from the start of the first session to the last entry was about 41 minutes including pauses. Intervals inferred from the log are less precise than the hardware benchmark timings.\par
+\subhead{Scope of the count}
+The decision count excludes candidate checks, final evaluations, earlier campaigns and the 230,400 decisions used to train the initial actor. Session times include checks performed between collections.\par
+The ratio $2{,}356{,}082/37{,}916\simeq62.1$ gives the average number of exploratory decisions per decision in the final run. Stage 3 accounts for 463,925 exploratory decisions, compared with 351,483 for stages 1, 2 and 10 combined. Since a session may replace earlier segments, adding the furthest points reached would count parts of the route more than once.\par
+\backing{\textbf{Sources}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/mesures/production/reperes/chronologie.csv}{Session times}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/mesures/production/reperes/campagne-sessions.csv}{Settings}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/mesures/production/reperes/campagne-journal.jsonl}{Training log}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/stages.csv}{Stage data}}
 
-% 39
-\hypertarget{jump39}{}\unit{Results and limits}{Did the new player beat the old score?}{Did the new player beat the old score?}
-Comparing a complete playthrough with a 100-second test would reward time on screen. We therefore took a second reading at the same elapsed console frame as the historical cutoff. The comparison uses deterministic choices and includes every frame after the menu sequence.\par
-\drawfig{matched-window}{\textbf{One short window, four results.} The general row uses the selected 4.03 million checkpoint. The visual row includes 341 neutral frames and 5,659 frames of control. The chosen frame falls within a four-frame command for the visual player.}
-\subhead{What improved}
-The visual route earned 16,000 points without dying. The historical policy had earned 10,200 and lost two lives. The increase was 5,800 points, about \textbf{57\% relative to the historical score}. More importantly for the original goal, the later player passed the first boss and kept going through the ending.\par
-\subhead{What this comparison cannot isolate}
-Inputs, initialization, practice budget, starting cue and policy selection all changed. The recorded October number comes from the archive. We could not rerun its missing checkpoint. No experiment changed only the visual handoff while holding all trained policies fixed.\par
-\subhead{A different question about the inputs}
-On the exact 37,916 observations in the victory, masking object features changed 28,143 proposed commands, about 74\%. The emulator still received the original commands. This measures local dependence. It does not predict the score of an entire game under masking.\par
-\backing{\textbf{Explore}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/output/evidence/fenetre-visuelle.json}{Frame comparison}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/supplied/gradius-rl/phase7_corrected_eval.json}{Phase 7 scores}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/output/evidence/audit-reperes.json}{Recorded probes}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/tree/main/output/evidence}{Run records}}
+% Page 39
+\hypertarget{jump39}{}\unit{Results and limitations}{Score comparison after 6,000 frames}{Score comparison after 6,000 frames}
+The comparison uses the October phase 7 time limit. Scores are measured 6,000 frames after the menus, about 100 seconds into play. Each controller uses its deterministic decision rule.\par
+\drawfig{matched-window}{\textbf{Scores at the same emulated time.} The general model trained on about 4.03 million decisions. For the visual-switching controller, the window includes 341 waiting frames and 5,659 controlled frames. The measurement falls after the third frame of a four-frame action.}
+\subhead{Difference from the October evaluation}
+The controller with visual switches scores 16,000 without losing a life. The October archive reports 10,200 points and two lives lost. The difference of 5,800 points represents a relative increase of $5{,}800/10{,}200\simeq56.9\%$. In the full run, the controller clears stage 1 and completes the loop.\par
+\subhead{Factors that changed together}
+Inputs, initialization, training volume, starting signal and selection changed together. The missing October weights prevent a repeat of the first test. The specific effect of the switching criterion remains unknown because the same trained actors were never compared under both switching rules.\par
+\subhead{Effect of masking object inputs}
+Across 37,916 recorded observations, masking changes 28,143 proposed actions, or 74.2\%. The emulator still receives the original actions to preserve the trajectory. This calculation measures local output sensitivity. It cannot predict the score of a game played with masked inputs.\par
+\backing{\textbf{Sources}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/output/evidence/fenetre-visuelle.json}{Frame comparison}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/supplied/gradius-rl/phase7_corrected_eval.json}{Phase 7 scores}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/output/evidence/audit-reperes.json}{Recorded probes}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/tree/main/output/evidence}{Run records}}
 
-% 40
-\hypertarget{jump40}{}\unit{Research notes}{How to reproduce the result}{How to reproduce the result}
-The film and recorded measurements can be inspected directly. To recompute the commands in the emulator, use your own matching copy of the game. No game image, emulator binary, practice state or soundtrack is included.\par
-\drawfig{rebuild}{\textbf{From a local game to an audit.} The setup script checks the game version and builds the pinned Snes9x core. The model downloader verifies the files against the published checksums. The panorama is an illustration.}
-\subhead{Read the evidence without a cartridge}
-The stage table gives the boundaries of every scene. Running \texttt{research/derive.py} rebuilds the study data from the published logs. The verification script checks the saved results. Neither step plays a new game.\par
-\subhead{Recompute the controller's actions}
-Follow the repository setup on macOS or Linux. Download the visual model \texttt{reperes.npz}. Run the model from power-on, then use the trace exporter to compare every action and handoff with the web player. A mismatch is a reason to inspect the first differing command before interpreting the score.\par
-\subhead{Learn another route}
-A fresh training run is a different experiment. Start a new directory, train a general actor or load the released starting actor and follow the session settings. Numerical and training differences can change the route. The example commands and dependencies are linked below.\par
-\backing{\textbf{Explore}\enspace \href{https://github.com/speccy88/gradius-iii-ppo}{Installation}\enspace\textperiodcentered\enspace \href{https://huggingface.co/charlie88agent/gradius-iii-ppo}{Models}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/REPRODUCTION.md}{Run the experiment}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/download_models.py}{Downloader}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/derive.py}{Analysis}}
+% Page 40
+\hypertarget{jump40}{}\unit{Reproducibility}{Verification and retraining procedures}{Verification and retraining procedures}
+The public recording and logs support checks on recorded results. Computing new actions in Snes9x requires a compatible local copy of the game. The distribution excludes the game, emulator binaries, console save states and soundtrack.\par
+\drawfig{rebuild}{\textbf{Preparing a run with published weights.} The setup program verifies the game version and builds the selected Snes9x revision. The downloader computes a digest, a numerical value derived from each file's contents. It compares this with the published value to detect differences.}
+\subhead{Verification from logs}
+The script \texttt{research/derive.py} recomputes study measurements from recorded files. The stage table and the output of \texttt{verify\_reperes.py} allow cross-checks of the totals. These checks do not require running the game.\par
+\subhead{Repeating the run in Snes9x}
+After setup on macOS or Linux, \texttt{reperes.py} loads parameters from \texttt{reperes.npz}. The following command runs the game from power-on and writes measurements to a local file.\par
+\lineup{\texttt{.venv/bin/python reperes.py play -{}-full -{}-out tmp/full.json}}
+Comparison with the video player's trace covers each action and switch. If the runs differ, the index of the first divergent decision identifies the inputs to inspect.\par
+\subhead{Retraining}
+To study variability, create a separate results directory, train a general actor or load the supplied one, then apply the session settings. Sampling and numerical differences can produce a different trajectory. This procedure constitutes a new experiment.\par
+\backing{\textbf{Sources}\enspace \href{https://github.com/speccy88/gradius-iii-ppo}{Installation}\enspace\textperiodcentered\enspace \href{https://huggingface.co/charlie88agent/gradius-iii-ppo}{Models}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/REPRODUCTION.md}{Run the experiment}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/download_models.py}{Downloader}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/derive.py}{Analysis}}
 
-% 41
-\hypertarget{jump41}{}\unit{Research notes}{What reaching the credits taught us}{What reaching the credits taught us}
-The opening problem was partly a measurement problem. The score rewarded firing, the original time limit hid later progress, and ambiguous button names made an important behavior hard to diagnose. Reading the stage transitions changed what counted as success.\par
-\drawfig{outlook}{\textbf{Three distinct questions.} The first-loop demonstration is reproducible at the reference start. The stress study leaves meaningful recovery unresolved. The return to a playable state confirms entry to the next loop only.}
-\subhead{What made the task manageable}
-Short practice episodes let the learner spend time near a difficult wall. The extra survival window helped reject exits with no room to maneuver. Reopening older passages changed how the ship approached a failure. These mechanisms worked together. The experiments do not rank their individual causal effects.\par
-\subhead{What is still missing}
-A specialist can rely on a very narrow set of states. The sequence itself encodes progress. The object reader supplies privileged information. A small tile can react to an unrelated flash. Even a controller with real sensory inputs can be brittle away from its training route.\par
-\subhead{The next experiment}
-Freeze the controller first. Reserve unseen starting states and perturbations before choosing thresholds. Compare a timed switch and a visual switch on the same trained actors. Count recovery only if the effective commands or game state first diverge, then record survival, the next stage reached and eventual clears. A separate pixels-only study would test whether the object reader can be replaced.\par
-\backing{\textbf{Explore}\enspace \href{https://arxiv.org/abs/1709.06009}{Evaluation methods}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/output/evidence/controle-reperes.json}{Verification}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/check_robustness.py}{Stress analysis}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/claims.csv}{Evidence table}}
+% Page 41
+\hypertarget{jump41}{}\unit{Results and limitations}{Conclusions and experimental limitations}{Conclusions and experimental limitations}
+The October test stopped after 1,500 decisions. The first recorded entry into stage 2 required 2,944. Button calibration and score verification clarified the events measured. Stage changes and the ending sequence supplied a criterion of progress independent of score.\par
+\drawfig{outlook}{\textbf{Scope of verification.} From the reference start, both interfaces reproduce the ten stages of the first loop with 391,400 points and no lives lost. The six successful perturbed trials preserve effective inputs. Verification of the next loop ends when play resumes.}
+\subhead{Contribution of segment training}
+Restoring a state permits repeated attempts near a wall. The survival margin excludes candidates that collide just after the target duration. Removing segments allows changes to the entry position for the next passage. The training procedure used these mechanisms together. The measurements cannot isolate their individual contributions.\par
+\subhead{Limits on generalization}
+Each actor was selected on a section of the route. Actor order supplies information about progress, and memory access supplies object data. A brightness change unrelated to the intended transition could cross the threshold. Success from a fixed start is therefore insufficient to establish robustness.\par
+\subhead{Proposed further evaluation}
+A follow-up study should reserve starts and perturbations before fitting thresholds and compare both switching modes with the same frozen actors. After a verified divergence in game state or effective inputs, it should measure survival time, furthest stage reached and completion frequency. A separate experiment should evaluate a controller using images alone.\par
+\backing{\textbf{Sources}\enspace \href{https://arxiv.org/abs/1709.06009}{Evaluation methods}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/output/evidence/controle-reperes.json}{Verification}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/check_robustness.py}{Stress analysis}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/claims.csv}{Evidence table}}
 
-% 42
-\hypertarget{jump42}{}\unit{Technical appendix   /   Hardware}{When a larger batch helps the GPU}{When a larger batch helps the GPU}
-The live training test includes the game. A second, earlier benchmark took the emulator out of the timed section. Each device received the same 16 sequences of 512 decisions. This allows us to time the neural update on the same 8,192 examples.\par
-\drawfig{fixed-inputs}{\textbf{A. Twelve measured repetitions per cell after warm-up. B. The price of a larger batch.} Lower times are faster. Both columns process five passes over the same data. They take different numbers of optimization steps.}
-\subhead{Why the ranking changes}
-With groups of 512, the CPU finished first on each host. With a single large group per pass the Apple GPU took about 83 milliseconds against 96 for its CPU. The NVIDIA GPU took about 106 milliseconds against 434 on the PC CPU. Each GPU completed more work per dispatch and had fewer updates to synchronize. These are plausible contributors. The timings do not separate their effects.\par
-\subhead{A faster update need not learn as much}
-One large group produces one averaged gradient. Sixteen smaller groups let the model change between groups. Both see every example, but later gradients are evaluated at different weights. To compare learning efficiency we would train each setting to a prespecified score or survival target across new seeds. This test measures elapsed update time only.\par
-\backing{\textbf{Explore}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/mesures/benchmarks/short-runs.csv}{Individual times}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/perf_ppo.py}{Benchmark}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/appendix.py}{Recalculate}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/HARDWARE.md}{Design}}
+% Page 42
+\hypertarget{jump42}{}\unit{Technical appendix / Hardware}{Effect of batch size on update time}{Effect of batch size on update time}
+The fixed-data benchmark excludes emulation time. Each configuration receives the same 16 sequences of 512 decisions. A full pass uses $16\times512=8{,}192$ training examples. The two conditions differ in the number of examples processed before each weight change.\par
+\drawfig{fixed-inputs}{\textbf{A. Median time for five passes through the data.} Each cell uses twelve timed repetitions after warm-up. \textbf{B. Update count.} With constant data volume, grouping examples reduces the number of parameter changes from 80 to 5.}
+\subhead{Comparison within each machine}
+With batches of 512 examples, the median time is shorter on the CPU of each machine. When all 8,192 examples form one batch, five passes take 83.3~ms on the M2 GPU and 96.2~ms on its CPU. The corresponding times on the PC are 106.5~ms on the GPU and 433.7~ms on the CPU.\par
+Larger batches can increase computation per launch and reduce the number of synchronizations. The measurements cannot quantify these two effects separately.\par
+\subhead{Implications for optimization}
+A single batch produces one mean gradient per pass. With 16 batches, computation of the second gradient already depends on the weights changed after the first batch. The two procedures can therefore produce different models from the same examples.\par
+The table measures computation time. Comparing learning speed would require specifying a score or survival threshold and measuring the time to reach it over multiple training runs with fresh seeds.\par
+\backing{\textbf{Sources}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/mesures/benchmarks/short-runs.csv}{Individual times}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/perf_ppo.py}{Benchmark}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/appendix.py}{Recalculate}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/HARDWARE.md}{Design}}
 
-% 43
-\hypertarget{jump43}{}\unit{Technical appendix   /   Provenance}{Which model is in which file?}{Which model is in which file?}
-A saved network can have several roles. An early actor supplies a starting point for new practice. A training checkpoint also contains information needed by the optimizer. A deployment file contains the numerical arrays used to play. The public collection contains nine NumPy exports and six PyTorch checkpoints.\par
-\drawfig{lineage}{\textbf{Three starting points for the specialist experiments.} The left column gives earlier PPO experience. The middle column gives the initial target plus guard. Later sessions changed settings and could restart from a different actor or new weights.}
-\subhead{The order of the experiments}
-The first chain, \texttt{level1.npz}, demonstrated entry into stage two. A second campaign emphasized equipment, later used a general actor from the PC and returned to the earlier Mac actor for some exercises. It produced \texttt{campagne.npz} and its branch \texttt{variante.npz}. Each uses time-based switches.\par
-\subhead{The model to open first}
-The later visual campaign returned to the M2 starting actor. Its \href{https://huggingface.co/charlie88agent/gradius-iii-ppo/blob/main/reperes-niveau-4.npz}{early export} reached stage four. The complete export, \textbf{\texttt{reperes.npz}}, contains six arrays of weights and biases plus a table of thresholds. A model card links these files to the code. The web page uses recorded decisions for explanation only. No learned controller reads that trace.\par
-The general checkpoints are useful for the short score comparisons. The two earlier starting actors support practice experiments. For a repeatable victory, the full visual export is the only weight file required.\par
-\backing{\textbf{Explore}\enspace \href{https://huggingface.co/charlie88agent/gradius-iii-ppo}{Model card}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/models.sha256}{File checks}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/output/evidence/provenance.json}{Timed training}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/output/evidence/provenance-reperes.json}{Training history}}
+% Page 43
+\hypertarget{jump43}{}\unit{Technical appendix / Model provenance}{Origin and purpose of the published models}{Origin and purpose of the published models}
+The model repository contains nine files in NumPy format and six PyTorch checkpoints. A checkpoint stores network parameters and the optimizer data needed to resume training. An evaluation export contains only the arrays used at runtime.\par
+\drawfig{lineage}{\textbf{Initial conditions for segment training campaigns.} The left column gives the initial actor's PPO training decisions on the M2. Target and margin are in decisions. Individual sessions could use different settings, load another actor or reinitialize weights.}
+\subhead{Development of the timed versions}
+The first actor sequence, \texttt{level1.npz}, reached stage 2. The next campaign initially favored equipment. It subsequently used a general actor trained on the PC and reused the first Mac actor for some exercises. The two complete versions, \texttt{campagne.npz} and \texttt{variante.npz}, switch actors after a fixed duration for each segment.\par
+\subhead{Version with visual switches}
+This campaign reused the M2 actor trained on 230,400 decisions. Its \href{https://huggingface.co/charlie88agent/gradius-iii-ppo/blob/main/reperes-niveau-4.npz}{first version} reached stage 4. The complete file \texttt{reperes.npz} contains six weight and bias arrays and a table of visual criteria. It suffices to run the controller in the configured emulator.\par
+The general models support short evaluations and the two initial actors support restarting exercises. The video player uses the recorded trace to display annotations. None of the controllers receives that trace as input.\par
+\backing{\textbf{Sources}\enspace \href{https://huggingface.co/charlie88agent/gradius-iii-ppo}{Model card}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/models.sha256}{File checks}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/output/evidence/provenance.json}{Timed training}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/output/evidence/provenance-reperes.json}{Training history}}
 
-% 44
-\hypertarget{jump44}{}\unit{Technical appendix   /   Programming}{Run the first handoff yourself}{Run the first handoff yourself}
-A short executable example in the repository runs the first actor, watches for a visual change, then prints the next actor's first choice. It needs a compatible game, the compiled core and the visual model. No recorded command is supplied as input.\par
-\drawfig{one-cycle}{\textbf{Simplified Python control flow.} The last argument of the fourth line requests the final image of the four-frame step. The previous mask is retained for the next observation. The full program also checks for termination.}
-\subhead{A check with a known result}
-After setup, run the following from the repository root.\par
-\lineup{\texttt{.venv/bin/python research/first\_handoff.py}}\par
-In the recorded check the simulator waited 341 frames for a target. Decision one sent mask 83. At decision 45, actor one sent 291 and the tile crossed its threshold. The ship was at (26, 124) with 500 points. At decision 46, actor two sent 355 and the ship reached (23, 127). That extra 64 in the mask corresponds to the left button.\par
-\subhead{Why the code reserves extra space}
-The shared inference routine still expects 128 numbers. The visual loader restores 16 empty rows of weights for numerical consistency. The matching inputs are zero, too. The exported weights omit those rows. A loop limit can stop an unsuccessful test, but only the measured tile can advance the actor index.\par
-\backing{\textbf{Explore}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/first_handoff.py}{Runnable example}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=45}{See the frame}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=46}{Next command}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/reperes.py}{Visual controller}}
+% Page 44
+\hypertarget{jump44}{}\unit{Technical appendix / Programming}{Execution of the first actor switch}{Execution of the first actor switch}
+The example runs the first actor until the brightness threshold is crossed, then computes the first action of the second actor. It recomputes actions using a compatible game copy, the compiled core and the model with visual switches.\par
+\drawfig{one-cycle}{\textbf{One decision in Python.} The last argument of \texttt{game.run} requests rendering of the last of four frames. The full code also assigns the current mask to \texttt{previous} to build the next observation. Line 6 changes the actor index only when \texttt{passed} is true.}
+\subhead{Command and expected values}
+After setup (page 40), run the following command at the root of the controller repository.\par
+\lineup{\texttt{.venv/bin/python research/first\_handoff.py}}
+After the menus, 341 frames elapse before the first neural action, mask 83. At decision 45, the mask is 291. Brightness crosses the threshold with the ship at $(26,124)$ and the score at 500 points.\par
+At decision 46, the second actor supplies mask 355 and the position changes to $(23,127)$. The difference $355-291=64$ corresponds to adding Left while keeping the other buttons unchanged.\par
+\subhead{Input dimension compatibility}
+The shared computation function expects 128 numbers. The program appends 16 zeros to the 112 variables and restores the 16 rows of zero weights omitted during export. This preserves the dimensions of the operations. A limit of 600 decisions stops an unsuccessful trial. Only a threshold crossing increments the actor index.\par
+\backing{\textbf{Sources}\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/first_handoff.py}{Runnable example}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=45}{Video frame}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/?step=46}{Next command}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/reperes.py}{Visual controller}}
 
-% 45
-\hypertarget{jump45}{}\unit{References}{Sources, evidence and credits}{Sources, evidence and credits}
-\subhead{The project record}
-\textbf{Frédérick Blais, October 2026.} \emph{Apprendre à jouer à Gradius III par renforcement}. Original illustrated report provided with the project. Pages 5--11 document the early scores, the button diagnosis, follow-up attempts and stopping conditions. The supplied evaluation file and code are linked on pages 3--10. This edition corrects the button interpretation with a controlled test.\par
-\textbf{December 2026.} The public \href{https://github.com/speccy88/gradius-iii-ppo}{source and evidence}, \href{https://huggingface.co/charlie88agent/gradius-iii-ppo}{trained weights} and \href{https://speccy88.github.io/gradius-iii-ppo/}{annotated film} accompany this independent technical report. The \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/claims.csv}{evidence table} identifies the measurements and limitations behind each result. The report has not undergone peer review.\par
-\subhead{Methods and related research}
-\textbf{Mnih et al. (2013).} \href{https://arxiv.org/abs/1312.5602}{Playing Atari with Deep Reinforcement Learning}. Learning from stacked images.\par
-\textbf{Schulman et al. (2015).} \href{https://arxiv.org/abs/1506.02438}{High-Dimensional Continuous Control Using Generalized Advantage Estimation}. Estimating advantages.\par
-\textbf{Schulman et al. (2017).} \href{https://arxiv.org/abs/1707.06347}{Proximal Policy Optimization Algorithms}. The clipped policy objective.\par
-\textbf{Machado et al. (2018).} \href{https://arxiv.org/abs/1709.06009}{Revisiting the Arcade Learning Environment: Evaluation Protocols and Open Problems for General Agents}. Why evaluation protocols matter.\par
-\textbf{Ecoffet et al. (2019).} \href{https://arxiv.org/abs/1901.10995}{Go-Explore: a New Approach for Hard-Exploration Problems}. Related work on returning to promising states. This project implements its own curriculum.\par
-\textbf{Libretro.} \href{https://docs.libretro.com/development/cores/developing-cores/}{Core Development Overview}. Interface between emulator cores and frontends.\par
-\subhead{Images and software}
-The game frames and silent footage come from the local game and Snes9x. Original AI-generated paintings and icons illustrate the paper. They were excluded from training. Gradius III and the in-game artwork belong to their respective rights holders. This project is unaffiliated with the publisher. The figure labels use Nunito under the SIL Open Font License.\par
-The accompanying source includes the editable manuscript, vector figures, underlying numbers, selected uncompressed frame captures and regeneration code. Technical identifiers remain in those files so that the printed text can use descriptive links.\par
-\backing{\textbf{Explore}\enspace \href{https://github.com/speccy88/gradius-iii-ppo}{GitHub}\enspace\textperiodcentered\enspace \href{https://huggingface.co/charlie88agent/gradius-iii-ppo}{Hugging Face}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/}{Annotated film}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/tree/main/paper}{Editable source}}
+% Page 45
+\hypertarget{jump45}{}\unit{References}{References and data provenance}{References and data provenance}
+\subhead{Project records and results}
+\textbf{Frédérick Blais (October 2026).} \emph{Apprendre à jouer à Gradius III par renforcement}. Illustrated report supplied with the project. Pages 5 to 11 document scores, trials, button diagnostics and stopping conditions. The sources on pages 3 to 10 of this report link to code and evaluations. The test on page 3 clarifies button functions.\par
+\textbf{Frédérick Blais (December 2026).} The \href{https://github.com/speccy88/gradius-iii-ppo}{project repository} contains code and measurements. The \href{https://huggingface.co/charlie88agent/gradius-iii-ppo}{published models} and \href{https://speccy88.github.io/gradius-iii-ppo/}{annotated recording} document the reference run. The \href{https://github.com/speccy88/gradius-iii-ppo/blob/main/research/claims.csv}{evidence table} identifies the source and scope of measurements. This independent technical report has not undergone peer review.\par
+\subhead{Methods and related work}
+\textbf{Mnih et al. (2013).} \href{https://arxiv.org/abs/1312.5602}{Playing Atari with Deep Reinforcement Learning}. The authors describe learning from stacked consecutive frames.\par
+\textbf{Schulman et al. (2015).} \href{https://arxiv.org/abs/1506.02438}{High-Dimensional Continuous Control Using Generalized Advantage Estimation}. This paper introduces generalized advantage estimation.\par
+\textbf{Schulman et al. (2017).} \href{https://arxiv.org/abs/1707.06347}{Proximal Policy Optimization Algorithms}. The clipped objective on page 16 follows this formulation.\par
+\textbf{Machado et al. (2018).} \href{https://arxiv.org/abs/1709.06009}{Revisiting the Arcade Learning Environment: Evaluation Protocols and Open Problems for General Agents}. The study examines how evaluation protocols affect results.\par
+\textbf{Ecoffet et al. (2019).} \href{https://arxiv.org/abs/1901.10995}{Go-Explore: a New Approach for Hard-Exploration Problems}. Returning to saved states follows a related principle. The segment procedure is specific to this project.\par
+\textbf{Libretro.} \href{https://docs.libretro.com/development/cores/developing-cores/}{Core Development Overview}. The documentation defines interaction between the emulator core and its host.\par
+\subhead{Images, software and report sources}
+The frames and silent recording come from a local game copy running in Snes9x. AI-generated illustrations and icons were excluded from training. Gradius III and its images belong to their respective rights holders. The project is independent of the publisher.\par
+The archive contains the manuscript, vector figures, data, lossless screenshots and generation scripts. Figures use Nunito under the SIL Open Font License.\par
+\backing{\textbf{Sources}\enspace \href{https://github.com/speccy88/gradius-iii-ppo}{GitHub}\enspace\textperiodcentered\enspace \href{https://huggingface.co/charlie88agent/gradius-iii-ppo}{Hugging Face}\enspace\textperiodcentered\enspace \href{https://speccy88.github.io/gradius-iii-ppo/}{Annotated film}\enspace\textperiodcentered\enspace \href{https://github.com/speccy88/gradius-iii-ppo/tree/main/paper}{Editable source}}
+
 \end{document}
