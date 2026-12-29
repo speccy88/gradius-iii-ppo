@@ -1,0 +1,17 @@
+{
+  "ready": {
+    "meter": 2,
+    "weapon": 0,
+    "score": 1000
+  },
+  "button-y": {
+    "meter": 2,
+    "weapon": 0,
+    "score": 1000
+  },
+  "button-a": {
+    "meter": 0,
+    "weapon": 11,
+    "score": 1000
+  }
+}

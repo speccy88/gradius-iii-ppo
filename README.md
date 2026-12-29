@@ -6,7 +6,7 @@
 
 The controller cleared all ten stages of the first loop from power-on, scoring **391,400 points without losing a life**. It earned six extra lives and reached the next loop with eight in reserve. Two frontends checked the same Snes9x core, including the raw frames and button stream.
 
-[Watch the 71-second annotated film](https://huggingface.co/charlie88agent/gradius-iii-ppo/resolve/main/highlights.mp4) · [Download the models](https://huggingface.co/charlie88agent/gradius-iii-ppo) · [Check the result](output/evidence/controle-reperes.json) · [Inspect the ten stages](mesures/production/reperes/niveaux.csv)
+[Explore the full annotated replay](https://speccy88.github.io/gradius-iii-ppo/) · [Watch the 71-second film](https://huggingface.co/charlie88agent/gradius-iii-ppo/resolve/main/highlights.mp4) · [Download the models](https://huggingface.co/charlie88agent/gradius-iii-ppo) · [Check the result](output/evidence/controle-reperes.json) · [Inspect the ten stages](mesures/production/reperes/niveaux.csv)
 
 | A narrow passage in stage seven | The walkers in stage nine |
 |:---:|:---:|
@@ -57,7 +57,7 @@ Install FFmpeg including ffplay and ffprobe for viewing and recording. The deck 
 | Frozen policy | Stages | Score | Losses | Decisions |
 |---|---:|---:|---:|---:|
 | [Timed switches](output/evidence/campagne.json) | 10 | 364,600 | 0 | 42,096 |
-| [Timed branch](output/evidence/variante.json) | 10 | 362,900 | 0 | 42,211 |
+| [Timed branch](output/evidence/variante-athena.json) | 10 | 362,900 | 0 | 42,211 |
 | [Visual switches](output/evidence/reperes.json) | 10 | 391,400 | 0 | 37,916 |
 
 Each row is one route from a fixed start. The second timed policy shares its first 24,321 decisions with the first. The visual model was trained on the Apple M2 CPU, with 2.36 million exploratory decisions across seven sessions, excluding earlier pretraining. The [original benchmark data](mesures/series/essais.csv) include 12 matched runs on the Apple M2 and a second machine with an RTX 2060 SUPER, plus four supplementary runs.
@@ -66,6 +66,7 @@ In [46 additional evaluations](mesures/robustness/stress.csv) both controllers c
 
 ## Research files
 
+- [Rebuild the study tables and capture the frames](research/REPRODUCTION.md#recompute-the-tables-and-capture-the-examples) to inspect [the work behind each stage](research/stages.csv) and [the matched hardware runs](research/hardware.csv).
 - [Recorded evidence](output/evidence/) and the [visual training log](mesures/production/reperes/campagne-journal.jsonl) support the reported result. Some filenames retain the original French names for compatibility.
 - [The historical CNN](supplied/gradius-rl/train_ppo.py) and [its environment](supplied/gradius-rl/gradius_gym.py) document the early method. The historical phase-seven weights were absent from the archive. The new player started a separate training lineage.
 - [The model card](https://huggingface.co/charlie88agent/gradius-iii-ppo) explains how to choose among the nine NumPy exports and six PyTorch checkpoints.

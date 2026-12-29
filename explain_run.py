@@ -18,7 +18,19 @@ from landmarks import first_contact, screen, crossed, LIGHT
 from reperes import read_model
 
 
-def trace(folder, weights, filename, evidence):
+# End-of-decision buffers for the illustrated report. All indices are one-based.
+PLATES = {
+    1, 40, 44, 45, 46, 47, 139, 530, 861, 1170, 1415, 2120, 3000,
+    4180, 5320, 7870, 9700, 12000, 13570, 13571, 13572, 14330,
+    16840, 17330, 20350, 22050, 23437, 24020, 25350, 26830, 30403,
+    33430, 35500, 37200, 37892, 37916,
+}
+
+
+def trace(folder, weights, filename, evidence, shots=None):
+    if shots:
+        from research.calibration import save
+        shots.mkdir(parents=True, exist_ok=True)
     ref = json.loads(evidence.read_text())
     movie = json.loads((evidence.parent / "chapitres-reperes.json").read_text())
     actors = read_model(weights)
@@ -37,6 +49,8 @@ def trace(folder, weights, filename, evidence):
             before = ship(g.r)
             actions.update(int(prev).to_bytes(2, "little"))
             g.run(prev, 4, 1)
+            if shots and step in PLATES:
+                save(shots / f"{step}.png", g.rgb())
             now = screen(g)
             tile, sign, threshold = gate
             y, x = divmod(tile, 32)
@@ -128,5 +142,6 @@ if __name__ == "__main__":
     )
     p.add_argument("--out", type=Path, default=Path("docs/media/trace.json"))
     p.add_argument("--details", type=Path)
+    p.add_argument("--shots", type=Path, help="Also save lossless example frames")
     a = p.parse_args()
-    trace(a.details, a.weights, a.out, a.evidence)
+    trace(a.details, a.weights, a.out, a.evidence, a.shots)

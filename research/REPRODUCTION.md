@@ -70,3 +70,18 @@ Install FFmpeg with libx264, ffprobe and `rsvg-convert`. The chapter command bel
 ```
 
 The browser reads the compact trace only to annotate the decoded video. Each `data` row contains the button mask, ship X, ship Y, score and raw brightness after four frames. Each `exits` row holds the final decision number, tile, direction and twice the cutoff. Chapter offsets are in milliseconds. The first 4,341 frames include the wait for a target. Using the compressed video to recompute brightness would introduce avoidable error.
+
+## Recompute the tables and capture the examples
+
+```sh
+.venv/bin/python research/derive.py
+.venv/bin/python research/calibration.py tmp/pad
+.venv/bin/python explain_run.py --out tmp/trace.json --details tmp/neurons --shots tmp/plates
+cmp docs/media/trace.json tmp/trace.json
+cmp research/neural-examples.json tmp/neurons/neural-examples.json
+cmp research/calibration.json tmp/pad/calibration.json
+```
+
+The first command uses only Python 3.12 and the included logs. It rebuilds [the study data](study.json), [hardware table](hardware.csv) and [stage counts](stages.csv). The other two commands need the local game and compiled core. The button fixture compares Y and A from one identical saved state, without training a policy. The final command reevaluates the frozen visual networks and verifies every tile measurement, the complete action sequence, the order of handoffs and final memory. It exports the uncompressed RGB examples as lossless PNG files. Names count **completed decisions from one**, after the menus and the wait for first contact.
+
+An attempt belongs to the stage at its starting point. A retry is logged when no candidate qualifies, and a backtrack removes one or more previously accepted segments. A handoff belongs to the stage containing its last decision on the successful route. A segment can cross a stage boundary. Practice samples count exploratory steps in the visual training journal, excluding the earlier general actor, evaluation checks and movie rendering.
