@@ -1,0 +1,35 @@
+{
+  "model_sha256": "599391889b51f82dbd72c12a0ee94911af585139a6ce9c94e746fe2acb1e6d82",
+  "original_source_sha256": "d302fcd467ea8e7c9c48f1fbb20b209034c4f4afd866b7462e3cff85714d8fb7",
+  "fixed_source_sha256": "282d412bab6bc61eb39a13a5b3f7dda51390aaa2d485e13aa5f3b2b9fe6cd085",
+  "original_mac_binary": "1a13bda5d036e53a3b60b67bf592bf8168b3fff6b8aad120b5f80bae9b9ad1f1",
+  "fixed_mac_binary": "e04aecfb464e1e1ccaef7abb75b1da6724724a4b9afeb7289e0d34506fd0c846",
+  "first_different_action": 29990,
+  "segment_index": 865,
+  "local_step": 7,
+  "prior_inputs": 29989,
+  "prior_actions_sha256": "c950e3c73577860296e85457de5f6aa82e2f406ab0de3a33fa8c1196993242c8",
+  "wram_before_sha256_prefix": "bd1ccd97521eba09",
+  "ship": [
+    16,
+    54
+  ],
+  "original_feature_hashes": {
+    "mac": "4fa04c5a4af71bff",
+    "athena": "850f852f915331f2"
+  },
+  "selected_target_relative": {
+    "mac": [
+      79,
+      6
+    ],
+    "athena": [
+      27,
+      86
+    ]
+  },
+  "original_first_death_athena": 30438,
+  "corrected_match": true,
+  "original_mac_match": true,
+  "corrected_runs_sha256": "811688f3f75d4a58e5f86497a58ddc6388516e05dfd40af2aa6d1fde7fa2c0e7"
+}

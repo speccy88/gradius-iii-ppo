@@ -1,0 +1,51 @@
+{
+  "trials": 16,
+  "paired_trials": 12,
+  "supplementary_trials": 4,
+  "supplementary": [
+    "mac-m2/440047-cpu",
+    "mac-m2/440047-mps",
+    "mac-m2/550051-cpu",
+    "mac-m2/550051-mps"
+  ],
+  "updates": 4800,
+  "decisions": 7372800,
+  "evaluations": 208,
+  "telemetry": 5269,
+  "seeds": [
+    110021,
+    220033,
+    330037
+  ],
+  "groups": 900,
+  "identical_groups": 134,
+  "matched_first_batches": true,
+  "binaries": {
+    "athena-rtx2060s": {
+      "core_sha256": "8d1de58750458b274252c40a029a3728bc2f3199e57b995c0d0de09b24db1090",
+      "bridge_sha256": "d950ed453119ece9182a806a516c1bc9e8b6185250e734d4288651e4945e5e2f"
+    },
+    "mac-m2": {
+      "core_sha256": "47313dc75c5373fdf22f799e0e23411dd8e92f5599439de5c03c1bdda66578ad",
+      "bridge_sha256": "e04aecfb464e1e1ccaef7abb75b1da6724724a4b9afeb7289e0d34506fd0c846"
+    }
+  },
+  "common": {
+    "numpy": "2.6.0",
+    "python": "3.12.10",
+    "psutil": "7.0.0",
+    "pytorch": "2.7.1",
+    "rom": "ff91f399f55054062597553cca6bbde9c35989148a5ef21496a5e79963879e91",
+    "code": {
+      "perf_env.py": "53981c9d81988fa05bd2892f9100368265a7bb98b25b847a88ed931d9a26535b",
+      "perf_train.py": "957dc2b3a48910acd9d4d2d6b34985580bd48126633462e123f49fe99fd5d3bf",
+      "train.py": "a4249350668a3ed93a9d54467a3d7767cb0ccd1a4927aac92ac210d0d4b66ee2",
+      "rollout.py": "5eba112875c2a522f871ad084c598864b043437132da60d7204ad58029a6519e",
+      "game.py": "0130ae7de26dd9f3d1ec6f69b39a365675f270e122e4b82c8341274843f6cc92",
+      "ppo.py": "8b9fd95fa6779f737422b9f7c6ae551456d2cab8cebdbc93edf8ab658c678f41",
+      "actor.py": "9fc18ae112c2b8f8592cfd06c9995ce24869de7ef6a637ae0310af3b659c6639",
+      "bridge.cpp": "282d412bab6bc61eb39a13a5b3f7dda51390aaa2d485e13aa5f3b2b9fe6cd085",
+      "workers.py": "ccd360769c348914719daf08501061d07547efcf65a432577c9274ad6604f4b5"
+    }
+  }
+}

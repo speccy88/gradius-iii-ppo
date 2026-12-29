@@ -1,0 +1,179 @@
+{
+  "stream": {
+    "codec_type": "video",
+    "width": 1280,
+    "height": 720,
+    "duration": "78.000000",
+    "nb_frames": "4680"
+  },
+  "segments": [
+    {
+      "step": 1375,
+      "score": 12100,
+      "title": "Le désert",
+      "caption": [
+        "Le joueur choisit lui-même",
+        "ses mouvements et ses tirs",
+        "toutes les quatre images."
+      ],
+      "time": 158.056369,
+      "duration": 6,
+      "scene": 4,
+      "stage": 0
+    },
+    {
+      "step": 4150,
+      "score": 29900,
+      "title": "Les bulles",
+      "caption": [
+        "Il reçoit la position du",
+        "vaisseau et des objets",
+        "proches à l’écran."
+      ],
+      "time": 342.7522,
+      "duration": 6,
+      "scene": 8,
+      "stage": 1
+    },
+    {
+      "step": 7675,
+      "score": 69900,
+      "title": "Les volcans",
+      "caption": [
+        "Pendant l’entraînement,",
+        "le score, les capsules et la",
+        "survie guident le réseau."
+      ],
+      "time": 577.365823,
+      "duration": 6,
+      "scene": 12,
+      "stage": 2
+    },
+    {
+      "step": 12350,
+      "score": 128900,
+      "title": "Les statues",
+      "caption": [
+        "Les essais par renforcement",
+        "ont lieu dans Snes9x, sans",
+        "partie humaine à copier."
+      ],
+      "time": 888.520061,
+      "duration": 6,
+      "scene": 16,
+      "stage": 3
+    },
+    {
+      "step": 17050,
+      "score": 215500,
+      "title": "Le feu",
+      "caption": [
+        "Les réseaux spécialisés",
+        "se relaient à mesure que",
+        "la partie avance."
+      ],
+      "time": 1201.338226,
+      "duration": 6,
+      "scene": 44,
+      "stage": 5
+    },
+    {
+      "step": 21050,
+      "score": 237300,
+      "title": "La végétation",
+      "caption": [
+        "À chaque décision, le réseau",
+        "actif recalcule les commandes",
+        "avec les données du jeu."
+      ],
+      "time": 1467.56645,
+      "duration": 6,
+      "scene": 56,
+      "stage": 6
+    },
+    {
+      "step": 22650,
+      "score": 244200,
+      "title": "Le labyrinthe",
+      "caption": [
+        "Une récompense visuelle a",
+        "aidé le joueur à mieux éviter",
+        "les parois à grande vitesse."
+      ],
+      "time": 1574.05774,
+      "duration": 6,
+      "scene": 20,
+      "stage": 4
+    },
+    {
+      "step": 28450,
+      "score": 277500,
+      "title": "Les boss",
+      "caption": [
+        "Le joueur enchaîne les",
+        "combats. Certains boss se",
+        "retirent après un délai."
+      ],
+      "time": 1960.088666,
+      "duration": 6,
+      "scene": 84,
+      "stage": 7
+    },
+    {
+      "step": 35025,
+      "score": 306200,
+      "title": "La forteresse",
+      "caption": [
+        "Le joueur a découvert ce",
+        "passage sous le mur après",
+        "plusieurs échecs."
+      ],
+      "time": 2397.701311,
+      "duration": 6,
+      "scene": 36,
+      "stage": 8
+    },
+    {
+      "step": 41425,
+      "score": 364600,
+      "title": "Le cerveau",
+      "caption": [
+        "Après dix niveaux, le joueur",
+        "affronte le dernier boss avec",
+        "sept vies en réserve."
+      ],
+      "time": 2823.666471,
+      "duration": 6,
+      "scene": 60,
+      "stage": 9
+    },
+    {
+      "step": 42275,
+      "score": 364600,
+      "title": "La sortie",
+      "caption": [
+        "La console joue la séquence",
+        "finale. La manette est",
+        "maintenant au repos."
+      ],
+      "time": 2880.239969,
+      "duration": 10,
+      "scene": 60,
+      "stage": 0
+    },
+    {
+      "step": 43675,
+      "score": 364600,
+      "title": "Victoire",
+      "caption": [
+        "Le premier tour est terminé.",
+        "Le jeu propose le mode",
+        "difficile pour le suivant."
+      ],
+      "time": 2973.419847,
+      "duration": 8,
+      "scene": 60,
+      "stage": 0
+    }
+  ]
+}

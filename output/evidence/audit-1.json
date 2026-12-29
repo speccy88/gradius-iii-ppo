@@ -1,0 +1,95 @@
+{
+  "model": "output/models/level1.npz",
+  "steps": 4116,
+  "score": 25100,
+  "deaths": 0,
+  "death_frames": [],
+  "milestones": [
+    {
+      "mark": [
+        0,
+        0,
+        0
+      ],
+      "step": 1,
+      "score": 0,
+      "spare": 2
+    },
+    {
+      "mark": [
+        0,
+        0,
+        4
+      ],
+      "step": 508,
+      "score": 4200,
+      "spare": 2
+    },
+    {
+      "mark": [
+        0,
+        0,
+        44
+      ],
+      "step": 2033,
+      "score": 13300,
+      "spare": 2
+    },
+    {
+      "mark": [
+        1,
+        0,
+        44
+      ],
+      "step": 2944,
+      "score": 17100,
+      "spare": 2
+    },
+    {
+      "mark": [
+        1,
+        0,
+        0
+      ],
+      "step": 2946,
+      "score": 17100,
+      "spare": 2
+    },
+    {
+      "mark": [
+        1,
+        0,
+        8
+      ],
+      "step": 3478,
+      "score": 22300,
+      "spare": 3
+    }
+  ],
+  "score_series": [
+    [
+      1500,
+      10100
+    ],
+    [
+      3000,
+      17100
+    ]
+  ],
+  "over": false,
+  "actions_sha256": "ecb905f47a44398fad11011827b92e742612e01e6a79d600bc361a44c3eed419",
+  "ram_sha256": "7af93c27eb6b7b175fa676bbb45250706b9b1b59dea4ec6c69cd8e96908a6533",
+  "stage_index": 1,
+  "loop_byte": 0,
+  "scene": 8,
+  "wave": 25,
+  "mode": 6,
+  "spare": 3,
+  "comparison": {
+    "score": true,
+    "steps": true,
+    "deaths": true,
+    "actions_sha256": true,
+    "ram_sha256": true
+  }
+}

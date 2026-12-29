@@ -1,0 +1,74 @@
+{
+  "model": "output/models/reactif-806400.npz",
+  "steps": 1500,
+  "score": 12800,
+  "deaths": 2,
+  "death_frames": [
+    1939,
+    5683
+  ],
+  "milestones": [
+    {
+      "mark": [
+        0,
+        0,
+        0
+      ],
+      "step": 1,
+      "score": 0,
+      "spare": 2
+    },
+    {
+      "mark": [
+        0,
+        0,
+        4
+      ],
+      "step": 1119,
+      "score": 10600,
+      "spare": 1
+    },
+    {
+      "mark": [
+        0,
+        0,
+        0
+      ],
+      "step": 1467,
+      "score": 12800,
+      "spare": 0
+    },
+    {
+      "mark": [
+        0,
+        0,
+        4
+      ],
+      "step": 1468,
+      "score": 12800,
+      "spare": 0
+    }
+  ],
+  "score_series": [
+    [
+      1500,
+      12800
+    ]
+  ],
+  "over": false,
+  "actions_sha256": "c943702683382b527ab0cc32d469956aa4c9463d41934b663253704dfd675e5a",
+  "ram_sha256": "d8a2f30f2d17be3479f02e3de31957a89eac0c5c23192af37892a76b84816700",
+  "stage_index": 0,
+  "loop_byte": 0,
+  "scene": 4,
+  "wave": 0,
+  "mode": 5,
+  "spare": 0,
+  "comparison": {
+    "score": true,
+    "steps": true,
+    "deaths": true,
+    "actions_sha256": true,
+    "ram_sha256": true
+  }
+}

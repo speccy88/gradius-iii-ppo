@@ -1,0 +1,97 @@
+{
+  "model": "output/models/reactif-2937600.npz",
+  "policies_used": 1,
+  "steps": 1500,
+  "score": 14800,
+  "deaths": 1,
+  "death_frames": [
+    5751
+  ],
+  "milestones": [
+    {
+      "mark": [
+        0,
+        0,
+        0
+      ],
+      "step": 1,
+      "score": 0,
+      "spare": 2
+    },
+    {
+      "mark": [
+        0,
+        0,
+        4
+      ],
+      "step": 500,
+      "score": 5500,
+      "spare": 2
+    },
+    {
+      "mark": [
+        0,
+        0,
+        0
+      ],
+      "step": 1484,
+      "score": 14800,
+      "spare": 1
+    },
+    {
+      "mark": [
+        0,
+        0,
+        4
+      ],
+      "step": 1485,
+      "score": 14800,
+      "spare": 1
+    }
+  ],
+  "score_series": [
+    [
+      1500,
+      14800
+    ]
+  ],
+  "over": false,
+  "actions_sha256": "12a68afef2136e9381177e20c11b1c17ce1b64f30fe2f7179e91201ab1b284a7",
+  "ram_sha256": "4068ddfb5e3ece973e094293de101e4bc04ad11ebf810a8cc1325780a1765091",
+  "stage_index": 0,
+  "loop_byte": 0,
+  "scene": 4,
+  "wave": 0,
+  "mode": 5,
+  "spare": 1,
+  "same_state_probes": {
+    "direction_histogram": [
+      223,
+      297,
+      88,
+      101,
+      68,
+      316,
+      198,
+      23,
+      186
+    ],
+    "presses": {
+      "B": 824,
+      "Y": 756,
+      "A": 838
+    },
+    "different_choice": {
+      "no_objects": 1229,
+      "no_clock": 1275,
+      "clock_only": 1407
+    }
+  },
+  "comparison": {
+    "score": true,
+    "steps": true,
+    "deaths": true,
+    "actions_sha256": true,
+    "ram_sha256": true
+  }
+}

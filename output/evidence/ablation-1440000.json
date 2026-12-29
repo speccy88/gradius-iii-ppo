@@ -1,0 +1,747 @@
+{
+  "model": "output/models/reactif-1440000.npz",
+  "limit": 1500,
+  "groups": {
+    "intact": {
+      "det": {
+        "seed": null,
+        "steps": 1500,
+        "score": 13700,
+        "deaths": 1,
+        "first": 1204,
+        "over": false
+      },
+      "stochastic": {
+        "scores": [
+          11300,
+          11000,
+          9000,
+          9600,
+          10700,
+          9400,
+          9800,
+          11600,
+          11200,
+          9700,
+          8900,
+          9500,
+          10900,
+          9600,
+          11100,
+          11900,
+          10700,
+          11700,
+          12400,
+          12000,
+          13300,
+          12300,
+          9600,
+          11100,
+          10900
+        ],
+        "n": 25,
+        "mean": 10768,
+        "median": 10900,
+        "stdev": 1169.66,
+        "no_deaths": 0,
+        "game_overs": 1
+      },
+      "trials": [
+        {
+          "seed": 4100,
+          "steps": 1500,
+          "score": 11300,
+          "deaths": 2,
+          "first": 1082,
+          "over": false
+        },
+        {
+          "seed": 4101,
+          "steps": 1500,
+          "score": 11000,
+          "deaths": 2,
+          "first": 344,
+          "over": false
+        },
+        {
+          "seed": 4102,
+          "steps": 1500,
+          "score": 9000,
+          "deaths": 3,
+          "first": 837,
+          "over": false
+        },
+        {
+          "seed": 4103,
+          "steps": 1500,
+          "score": 9600,
+          "deaths": 2,
+          "first": 839,
+          "over": false
+        },
+        {
+          "seed": 4104,
+          "steps": 1500,
+          "score": 10700,
+          "deaths": 2,
+          "first": 437,
+          "over": false
+        },
+        {
+          "seed": 4105,
+          "steps": 1500,
+          "score": 9400,
+          "deaths": 3,
+          "first": 668,
+          "over": false
+        },
+        {
+          "seed": 4106,
+          "steps": 1500,
+          "score": 9800,
+          "deaths": 3,
+          "first": 720,
+          "over": false
+        },
+        {
+          "seed": 4107,
+          "steps": 1500,
+          "score": 11600,
+          "deaths": 1,
+          "first": 1253,
+          "over": false
+        },
+        {
+          "seed": 4108,
+          "steps": 1500,
+          "score": 11200,
+          "deaths": 2,
+          "first": 347,
+          "over": false
+        },
+        {
+          "seed": 4109,
+          "steps": 1500,
+          "score": 9700,
+          "deaths": 2,
+          "first": 834,
+          "over": false
+        },
+        {
+          "seed": 4110,
+          "steps": 1445,
+          "score": 8900,
+          "deaths": 3,
+          "first": 522,
+          "over": true
+        },
+        {
+          "seed": 4111,
+          "steps": 1500,
+          "score": 9500,
+          "deaths": 3,
+          "first": 774,
+          "over": false
+        },
+        {
+          "seed": 4112,
+          "steps": 1500,
+          "score": 10900,
+          "deaths": 2,
+          "first": 1080,
+          "over": false
+        },
+        {
+          "seed": 4113,
+          "steps": 1500,
+          "score": 9600,
+          "deaths": 2,
+          "first": 464,
+          "over": false
+        },
+        {
+          "seed": 4114,
+          "steps": 1500,
+          "score": 11100,
+          "deaths": 1,
+          "first": 1111,
+          "over": false
+        },
+        {
+          "seed": 4115,
+          "steps": 1500,
+          "score": 11900,
+          "deaths": 2,
+          "first": 1145,
+          "over": false
+        },
+        {
+          "seed": 4116,
+          "steps": 1500,
+          "score": 10700,
+          "deaths": 2,
+          "first": 890,
+          "over": false
+        },
+        {
+          "seed": 4117,
+          "steps": 1500,
+          "score": 11700,
+          "deaths": 1,
+          "first": 941,
+          "over": false
+        },
+        {
+          "seed": 4118,
+          "steps": 1500,
+          "score": 12400,
+          "deaths": 2,
+          "first": 1102,
+          "over": false
+        },
+        {
+          "seed": 4119,
+          "steps": 1500,
+          "score": 12000,
+          "deaths": 2,
+          "first": 1146,
+          "over": false
+        },
+        {
+          "seed": 4120,
+          "steps": 1500,
+          "score": 13300,
+          "deaths": 2,
+          "first": 1167,
+          "over": false
+        },
+        {
+          "seed": 4121,
+          "steps": 1500,
+          "score": 12300,
+          "deaths": 1,
+          "first": 1115,
+          "over": false
+        },
+        {
+          "seed": 4122,
+          "steps": 1500,
+          "score": 9600,
+          "deaths": 2,
+          "first": 844,
+          "over": false
+        },
+        {
+          "seed": 4123,
+          "steps": 1500,
+          "score": 11100,
+          "deaths": 2,
+          "first": 426,
+          "over": false
+        },
+        {
+          "seed": 4124,
+          "steps": 1500,
+          "score": 10900,
+          "deaths": 2,
+          "first": 348,
+          "over": false
+        }
+      ]
+    },
+    "no_objects": {
+      "det": {
+        "seed": null,
+        "steps": 888,
+        "score": 200,
+        "deaths": 3,
+        "first": 134,
+        "over": true
+      },
+      "stochastic": {
+        "scores": [
+          800,
+          200,
+          200,
+          300,
+          200,
+          100,
+          0,
+          200,
+          200,
+          1200,
+          0,
+          1000,
+          0,
+          0,
+          100,
+          200,
+          100,
+          400,
+          400,
+          300,
+          0,
+          300,
+          800,
+          1600,
+          100
+        ],
+        "n": 25,
+        "mean": 348,
+        "median": 200,
+        "stdev": 414.45,
+        "no_deaths": 0,
+        "game_overs": 25
+      },
+      "trials": [
+        {
+          "seed": 4100,
+          "steps": 879,
+          "score": 800,
+          "deaths": 3,
+          "first": 154,
+          "over": true
+        },
+        {
+          "seed": 4101,
+          "steps": 841,
+          "score": 200,
+          "deaths": 3,
+          "first": 125,
+          "over": true
+        },
+        {
+          "seed": 4102,
+          "steps": 840,
+          "score": 200,
+          "deaths": 3,
+          "first": 131,
+          "over": true
+        },
+        {
+          "seed": 4103,
+          "steps": 838,
+          "score": 300,
+          "deaths": 3,
+          "first": 126,
+          "over": true
+        },
+        {
+          "seed": 4104,
+          "steps": 840,
+          "score": 200,
+          "deaths": 3,
+          "first": 130,
+          "over": true
+        },
+        {
+          "seed": 4105,
+          "steps": 880,
+          "score": 100,
+          "deaths": 3,
+          "first": 133,
+          "over": true
+        },
+        {
+          "seed": 4106,
+          "steps": 838,
+          "score": 0,
+          "deaths": 3,
+          "first": 129,
+          "over": true
+        },
+        {
+          "seed": 4107,
+          "steps": 875,
+          "score": 200,
+          "deaths": 3,
+          "first": 123,
+          "over": true
+        },
+        {
+          "seed": 4108,
+          "steps": 912,
+          "score": 200,
+          "deaths": 3,
+          "first": 137,
+          "over": true
+        },
+        {
+          "seed": 4109,
+          "steps": 1028,
+          "score": 1200,
+          "deaths": 3,
+          "first": 145,
+          "over": true
+        },
+        {
+          "seed": 4110,
+          "steps": 845,
+          "score": 0,
+          "deaths": 3,
+          "first": 132,
+          "over": true
+        },
+        {
+          "seed": 4111,
+          "steps": 988,
+          "score": 1000,
+          "deaths": 3,
+          "first": 146,
+          "over": true
+        },
+        {
+          "seed": 4112,
+          "steps": 883,
+          "score": 0,
+          "deaths": 3,
+          "first": 133,
+          "over": true
+        },
+        {
+          "seed": 4113,
+          "steps": 883,
+          "score": 0,
+          "deaths": 3,
+          "first": 134,
+          "over": true
+        },
+        {
+          "seed": 4114,
+          "steps": 872,
+          "score": 100,
+          "deaths": 3,
+          "first": 135,
+          "over": true
+        },
+        {
+          "seed": 4115,
+          "steps": 844,
+          "score": 200,
+          "deaths": 3,
+          "first": 126,
+          "over": true
+        },
+        {
+          "seed": 4116,
+          "steps": 843,
+          "score": 100,
+          "deaths": 3,
+          "first": 134,
+          "over": true
+        },
+        {
+          "seed": 4117,
+          "steps": 890,
+          "score": 400,
+          "deaths": 3,
+          "first": 133,
+          "over": true
+        },
+        {
+          "seed": 4118,
+          "steps": 841,
+          "score": 400,
+          "deaths": 3,
+          "first": 124,
+          "over": true
+        },
+        {
+          "seed": 4119,
+          "steps": 888,
+          "score": 300,
+          "deaths": 3,
+          "first": 126,
+          "over": true
+        },
+        {
+          "seed": 4120,
+          "steps": 843,
+          "score": 0,
+          "deaths": 3,
+          "first": 133,
+          "over": true
+        },
+        {
+          "seed": 4121,
+          "steps": 901,
+          "score": 300,
+          "deaths": 3,
+          "first": 138,
+          "over": true
+        },
+        {
+          "seed": 4122,
+          "steps": 886,
+          "score": 800,
+          "deaths": 3,
+          "first": 124,
+          "over": true
+        },
+        {
+          "seed": 4123,
+          "steps": 1134,
+          "score": 1600,
+          "deaths": 3,
+          "first": 134,
+          "over": true
+        },
+        {
+          "seed": 4124,
+          "steps": 872,
+          "score": 100,
+          "deaths": 3,
+          "first": 125,
+          "over": true
+        }
+      ]
+    },
+    "no_clock": {
+      "det": {
+        "seed": null,
+        "steps": 1500,
+        "score": 11500,
+        "deaths": 2,
+        "first": 941,
+        "over": false
+      },
+      "stochastic": {
+        "scores": [
+          9300,
+          11300,
+          10200,
+          8000,
+          13200,
+          11400,
+          11300,
+          10900,
+          10900,
+          10400,
+          9100,
+          9500,
+          10500,
+          8400,
+          10000,
+          7400,
+          10500,
+          9600,
+          10100,
+          11700,
+          7600,
+          12200,
+          8600,
+          9400,
+          12100
+        ],
+        "n": 25,
+        "mean": 10144,
+        "median": 10200,
+        "stdev": 1481.01,
+        "no_deaths": 0,
+        "game_overs": 3
+      },
+      "trials": [
+        {
+          "seed": 4100,
+          "steps": 1500,
+          "score": 9300,
+          "deaths": 3,
+          "first": 750,
+          "over": false
+        },
+        {
+          "seed": 4101,
+          "steps": 1500,
+          "score": 11300,
+          "deaths": 2,
+          "first": 891,
+          "over": false
+        },
+        {
+          "seed": 4102,
+          "steps": 1500,
+          "score": 10200,
+          "deaths": 2,
+          "first": 865,
+          "over": false
+        },
+        {
+          "seed": 4103,
+          "steps": 1444,
+          "score": 8000,
+          "deaths": 3,
+          "first": 344,
+          "over": true
+        },
+        {
+          "seed": 4104,
+          "steps": 1500,
+          "score": 13200,
+          "deaths": 1,
+          "first": 844,
+          "over": false
+        },
+        {
+          "seed": 4105,
+          "steps": 1500,
+          "score": 11400,
+          "deaths": 2,
+          "first": 478,
+          "over": false
+        },
+        {
+          "seed": 4106,
+          "steps": 1500,
+          "score": 11300,
+          "deaths": 1,
+          "first": 927,
+          "over": false
+        },
+        {
+          "seed": 4107,
+          "steps": 1500,
+          "score": 10900,
+          "deaths": 2,
+          "first": 854,
+          "over": false
+        },
+        {
+          "seed": 4108,
+          "steps": 1500,
+          "score": 10900,
+          "deaths": 2,
+          "first": 678,
+          "over": false
+        },
+        {
+          "seed": 4109,
+          "steps": 1500,
+          "score": 10400,
+          "deaths": 2,
+          "first": 684,
+          "over": false
+        },
+        {
+          "seed": 4110,
+          "steps": 1500,
+          "score": 9100,
+          "deaths": 2,
+          "first": 679,
+          "over": false
+        },
+        {
+          "seed": 4111,
+          "steps": 1500,
+          "score": 9500,
+          "deaths": 2,
+          "first": 755,
+          "over": false
+        },
+        {
+          "seed": 4112,
+          "steps": 1500,
+          "score": 10500,
+          "deaths": 2,
+          "first": 804,
+          "over": false
+        },
+        {
+          "seed": 4113,
+          "steps": 1500,
+          "score": 8400,
+          "deaths": 3,
+          "first": 499,
+          "over": false
+        },
+        {
+          "seed": 4114,
+          "steps": 1500,
+          "score": 10000,
+          "deaths": 2,
+          "first": 684,
+          "over": false
+        },
+        {
+          "seed": 4115,
+          "steps": 1364,
+          "score": 7400,
+          "deaths": 3,
+          "first": 668,
+          "over": true
+        },
+        {
+          "seed": 4116,
+          "steps": 1500,
+          "score": 10500,
+          "deaths": 2,
+          "first": 878,
+          "over": false
+        },
+        {
+          "seed": 4117,
+          "steps": 1500,
+          "score": 9600,
+          "deaths": 3,
+          "first": 683,
+          "over": false
+        },
+        {
+          "seed": 4118,
+          "steps": 1500,
+          "score": 10100,
+          "deaths": 3,
+          "first": 690,
+          "over": false
+        },
+        {
+          "seed": 4119,
+          "steps": 1500,
+          "score": 11700,
+          "deaths": 2,
+          "first": 447,
+          "over": false
+        },
+        {
+          "seed": 4120,
+          "steps": 1408,
+          "score": 7600,
+          "deaths": 3,
+          "first": 141,
+          "over": true
+        },
+        {
+          "seed": 4121,
+          "steps": 1500,
+          "score": 12200,
+          "deaths": 2,
+          "first": 476,
+          "over": false
+        },
+        {
+          "seed": 4122,
+          "steps": 1500,
+          "score": 8600,
+          "deaths": 3,
+          "first": 665,
+          "over": false
+        },
+        {
+          "seed": 4123,
+          "steps": 1500,
+          "score": 9400,
+          "deaths": 3,
+          "first": 691,
+          "over": false
+        },
+        {
+          "seed": 4124,
+          "steps": 1500,
+          "score": 12100,
+          "deaths": 2,
+          "first": 478,
+          "over": false
+        }
+      ]
+    }
+  }
+}

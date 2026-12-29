@@ -1,0 +1,128 @@
+{
+  "protocol": "corrected (det + stoch separate, no mixed sum), max_steps=1500, no masks, single-threaded det",
+  "deterministic": {
+    "score": 10200,
+    "steps": 1500,
+    "reproducible_2_runs": true
+  },
+  "stochastic": {
+    "n": 5,
+    "mean_score": 9340.0,
+    "min_score": 7200,
+    "max_score": 10500,
+    "scores": [
+      7200,
+      10500,
+      9400,
+      10500,
+      9100
+    ]
+  },
+  "episodes": [
+    {
+      "deterministic": true,
+      "seed": 0,
+      "score": 10200,
+      "steps": 1500,
+      "game_over": false,
+      "truncated": true,
+      "deaths": 2,
+      "capsules": 8,
+      "activations": 2,
+      "max_cursor": 2,
+      "pin_steps": 47,
+      "max_pin_streak": 75,
+      "run": "det_0"
+    },
+    {
+      "deterministic": true,
+      "seed": 0,
+      "score": 10200,
+      "steps": 1500,
+      "game_over": false,
+      "truncated": true,
+      "deaths": 2,
+      "capsules": 8,
+      "activations": 2,
+      "max_cursor": 2,
+      "pin_steps": 47,
+      "max_pin_streak": 75,
+      "run": "det_1"
+    },
+    {
+      "deterministic": false,
+      "seed": 100,
+      "score": 7200,
+      "steps": 1490,
+      "game_over": true,
+      "truncated": false,
+      "deaths": 0,
+      "capsules": 3,
+      "activations": 3,
+      "max_cursor": 0,
+      "pin_steps": 128,
+      "max_pin_streak": 105,
+      "run": "stoch_100"
+    },
+    {
+      "deterministic": false,
+      "seed": 101,
+      "score": 10500,
+      "steps": 1500,
+      "game_over": false,
+      "truncated": true,
+      "deaths": 0,
+      "capsules": 6,
+      "activations": 6,
+      "max_cursor": 0,
+      "pin_steps": 2,
+      "max_pin_streak": 62,
+      "run": "stoch_101"
+    },
+    {
+      "deterministic": false,
+      "seed": 102,
+      "score": 9400,
+      "steps": 1500,
+      "game_over": false,
+      "truncated": true,
+      "deaths": 0,
+      "capsules": 8,
+      "activations": 8,
+      "max_cursor": 0,
+      "pin_steps": 0,
+      "max_pin_streak": 55,
+      "run": "stoch_102"
+    },
+    {
+      "deterministic": false,
+      "seed": 103,
+      "score": 10500,
+      "steps": 1500,
+      "game_over": false,
+      "truncated": true,
+      "deaths": 0,
+      "capsules": 8,
+      "activations": 7,
+      "max_cursor": 1,
+      "pin_steps": 0,
+      "max_pin_streak": 56,
+      "run": "stoch_103"
+    },
+    {
+      "deterministic": false,
+      "seed": 104,
+      "score": 9100,
+      "steps": 1500,
+      "game_over": false,
+      "truncated": true,
+      "deaths": 0,
+      "capsules": 1,
+      "activations": 1,
+      "max_cursor": 0,
+      "pin_steps": 0,
+      "max_pin_streak": 56,
+      "run": "stoch_104"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+host,device,first_trial,last_trial,utc,start_step,ppo_samples,retained,decisions_in_export,workers,per_worker,span,guard,minimum,maximum,warm,precision,terrain,main_route
+mac-m2,cpu,0,67,,0,756449,68,3400,,,,,,,,,,
+mac-m2,cpu,68,167,2026-12-28T23:33:17+00:00,3400,245860,54,3240,4,2,60,32,4,20,runs/focus/athena.pt,,,
+mac-m2,cpu,168,874,2026-12-28T23:38:32+00:00,6640,1524245,308,12588,4,2,48,38,4,18,runs/focus/athena.pt,,,
+mac-m2,cpu,875,979,2026-12-29T00:07:56+00:00,20860,91833,0,0,3,3,20,14,3,14,runs/focus/athena.pt,True,,
+mac-m2,cpu,980,1061,2026-12-29T00:09:40+00:00,19228,158139,82,2624,3,3,32,26,4,17,runs/front/start.pt,False,,
+mac-m2,cpu,1062,1218,2026-12-29T00:12:52+00:00,21852,162075,40,824,3,3,22,16,3,16,runs/front/start.pt,True,,
+mac-m2,cpu,1219,1465,2026-12-29T00:16:04+00:00,22676,183695,28,315,3,4,14,10,3,18,runs/front/start.pt,True,True,
+athena-rtx2060s,cpu,1466,1572,2026-12-29T00:22:29+00:00,22991,93277,99,1330,6,2,14,12,3,18,runs/front/start.pt,True,True,True
+athena-rtx2060s,cpu,1573,2186,2026-12-29T00:33:37+00:00,24321,868214,495,10271,6,2,22,16,3,18,runs/front/start.pt,True,False,True
+athena-rtx2060s,cpu,2187,2267,2026-12-29T00:49:22+00:00,34592,72781,23,414,6,2,18,13,3,17,,True,True,True
+athena-rtx2060s,cpu,2268,2630,2026-12-29T00:51:28+00:00,35006,787371,325,7205,6,2,23,20,5,17,,True,True,True

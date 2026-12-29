@@ -1,0 +1,26 @@
+{
+  "scope": "Même durée de jeu, politique déterministe. Entrées, début du contrôle actif et méthode de sélection distincts.",
+  "menu_frames": 4000,
+  "frame_at_reading": 10000,
+  "after_menus_frames": 6000,
+  "supplied_files": {
+    "phase7_corrected_eval.json": "9a78b4e1e05d6447898bc042d2cafddeaa2db7661c8787b737a463d1f83cef03",
+    "gradius_env_v2.py": "544b438daf6f7efee18f1edd5e315eedaad11d11ae083c1a48f1cb1eaa2c3f23",
+    "eval_v2.py": "5b4a95466673b574c2fe875edc9fa40f855bb2a959449f1f0a4027843c22be50"
+  },
+  "phase7": {
+    "score": 10200,
+    "decisions": 1500,
+    "frame_skip": 4,
+    "deaths": 2
+  },
+  "visual": {
+    "score": 16000,
+    "active_frames": 5659,
+    "neutral_frames": 341,
+    "deaths": 0,
+    "model_sha256": "a82f14e845cfb6b3345cc57dcb56c38f855e7d9d7ad3ac46291b3553c4426e39"
+  },
+  "point_difference": 5800,
+  "percent_change": 56.86
+}
