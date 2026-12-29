@@ -1,0 +1,63 @@
+{
+  "fixed_ms": [
+    {
+      "platform": "mac-m2",
+      "device": "cpu",
+      "large512": 143.447,
+      "large8192": 96.224
+    },
+    {
+      "platform": "mac-m2",
+      "device": "mps",
+      "large512": 749.133,
+      "large8192": 83.289
+    },
+    {
+      "platform": "athena-rtx2060s",
+      "device": "cpu",
+      "large512": 724.051,
+      "large8192": 433.69
+    },
+    {
+      "platform": "athena-rtx2060s",
+      "device": "cuda",
+      "large512": 1209.266,
+      "large8192": 106.454
+    }
+  ],
+  "same_batch": 134,
+  "grouped_updates": 900,
+  "exit_offset_histogram": {
+    "0": 1033,
+    "-2": 5,
+    "1": 2,
+    "-1": 10
+  },
+  "unique_tiles": 576,
+  "duration_range": [
+    6,
+    36.0,
+    46
+  ],
+  "first_update": {
+    "survived": 8,
+    "n": 584,
+    "kl": 0.03043,
+    "gradient_steps": 12
+  },
+  "first_selection": {
+    "selected_update": 2,
+    "cumulative_samples": 1752,
+    "length": 45,
+    "horizon": 73
+  },
+  "journal_counts": {
+    "update": 3000,
+    "accepted": 1281,
+    "retry": 386,
+    "backtrack": 42,
+    "stalled": 1,
+    "revisit": 1,
+    "inspect_transition": 1
+  }
+}

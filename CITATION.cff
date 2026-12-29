@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use the training code, models or experimental data, please cite this report."
+title: "Learning to play Gradius III with PPO"
+version: "1.1.0"
+authors:
+  - family-names: Blais
+    given-names: Frédérick
+date-released: 2026-12-29
+repository-code: "https://github.com/speccy88/gradius-iii-ppo"
+url: "https://speccy88.github.io/gradius-iii-ppo/"
+preferred-citation:
+  type: report
+  title: "Learning to play Gradius III with PPO"
+  authors:
+    - family-names: Blais
+      given-names: Frédérick
+  year: 2026
+  month: 12
+  url: "https://speccy88.github.io/gradius-iii-ppo/Gradius-III-PPO.pdf"

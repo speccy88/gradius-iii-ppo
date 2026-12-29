@@ -91,3 +91,14 @@ An attempt belongs to the stage at its starting point. A retry is logged when no
 For the historical four-frame stack, install Gymnasium with `uv pip install gymnasium==1.4.0`. Run `.venv/bin/python research/camera.py tmp/camera.json` and compare the result with [camera.json](camera.json). This invokes the supplied environment on the same 1,136-frame calibration sequence. The four grayscale matrices are the actual observation in this diagnostic. No historical network weights are used.
 
 With `--shots` the trace exporter also continues with neutral inputs for the closing sequence. The `after-` filenames use elapsed console frames from the end of neural control. The ending is checked against the first-loop release.
+
+### Reproduce the worked examples in the paper
+
+```sh
+python3 research/appendix.py
+.venv/bin/python research/first_handoff.py
+```
+
+The first command rebuilds [the appendix data](appendix.json) from the published logs, including the fixed-input timings and the origin of every retained actor. It needs no emulator. The second runs the [minimal player](first_handoff.py) on your local game, printing the initial decision, the first change of network and the next command. The example stops on the visual cue. Its upper bound only guards against an unexpected start.
+
+For a later example, [open the flash in the film](https://speccy88.github.io/gradius-iii-ppo/?step=13571). [Figure sources and build instructions](../paper/BUILD.md) accompany the [English paper](../docs/Gradius-III-PPO.pdf). The [evidence table](claims.csv) maps specific conclusions to data and limitations.

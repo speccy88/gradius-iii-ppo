@@ -4,6 +4,8 @@
 
 **Frédérick Blais** · Independent experimental report · SNES
 
+[**Read the illustrated paper**](https://speccy88.github.io/gradius-iii-ppo/Gradius-III-PPO.pdf) · [Download the LaTeX project](https://github.com/speccy88/gradius-iii-ppo/releases/download/v1.1.0/Gradius-III-PPO-source-EN.zip) · [Edit the figures](paper/BUILD.md)
+
 The controller cleared all ten stages of the first loop from power-on, scoring **391,400 points without losing a life**. It earned six extra lives and reached the next loop with eight in reserve. Two frontends checked the same Snes9x core, including the raw frames and button stream.
 
 [Explore the full annotated replay](https://speccy88.github.io/gradius-iii-ppo/) · [Watch the 71-second film](https://huggingface.co/charlie88agent/gradius-iii-ppo/resolve/main/highlights.mp4) · [Download the models](https://huggingface.co/charlie88agent/gradius-iii-ppo) · [Check the result](output/evidence/controle-reperes.json) · [Inspect the ten stages](mesures/production/reperes/niveaux.csv)
@@ -66,6 +68,9 @@ In [46 additional evaluations](mesures/robustness/stress.csv) both controllers c
 
 ## Research files
 
+- [The 45-page paper](docs/Gradius-III-PPO.pdf) goes from the first grayscale observations to the ten-stage run. Each stage has its own page with two game frames. Select either frame to jump into the annotated replay.
+- [Inspect one flash](https://speccy88.github.io/gradius-iii-ppo/?step=13571) and use the [short Python example](research/first_handoff.py) to see the first handoff from inside the emulator.
+- [Apple Silicon and NVIDIA measurements](research/HARDWARE.md) distinguish end-to-end training speed from the time required to update a network on identical data. [The evidence table](research/claims.csv) lists the source and scope of each reported comparison.
 - [Rebuild the study tables and capture the frames](research/REPRODUCTION.md#recompute-the-tables-and-capture-the-examples) to inspect [the work behind each stage](research/stages.csv) and [the matched hardware runs](research/hardware.csv).
 - [Recorded evidence](output/evidence/) and the [visual training log](mesures/production/reperes/campagne-journal.jsonl) support the reported result. Some filenames retain the original French names for compatibility.
 - [The historical CNN](supplied/gradius-rl/train_ppo.py) and [its environment](supplied/gradius-rl/gradius_gym.py) document the early method. The historical phase-seven weights were absent from the archive. The new player started a separate training lineage.
