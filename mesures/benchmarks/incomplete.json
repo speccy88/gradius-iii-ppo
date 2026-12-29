@@ -1,0 +1,9 @@
+{
+  "host": "mac-m2",
+  "device": "mps",
+  "last_step": 442368,
+  "updates": 288,
+  "planned_steps": 460800,
+  "early_exit": true,
+  "paired": false
+}
